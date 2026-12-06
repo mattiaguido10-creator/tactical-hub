@@ -6,5 +6,8 @@ tests/_*.js
 node_modules/
 tactical-hub-pages/
 tactical-hub-pages.zip
+.env
+.env.*
+*.log
 Thumbs.db
 .DS_Store

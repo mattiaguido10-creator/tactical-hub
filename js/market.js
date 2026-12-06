@@ -113,8 +113,8 @@ function icon(name) {
 function apiCandidates() {
   if (typeof location === 'undefined') return [];
   if (location.protocol === 'file:') return ['http://localhost:8787/api'];
-  if (/(^|\.)github\.io$/i.test(location.hostname)) return [];
-  if (/^(localhost|127\.0\.0\.1|\[::1\])$/i.test(location.hostname)) return [`${location.origin}/api`];
+  const isLocal = /^(localhost|127\.0\.0\.1|\[::1\])$/i.test(location.hostname);
+  if (!isLocal || location.port !== '8787') return [];
   return [`${location.origin}/api`];
 }
 

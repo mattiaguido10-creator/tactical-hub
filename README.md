@@ -1,6 +1,6 @@
 # Tactical Hub Pro 2026/27
 
-A dependency-free match-analyst dashboard for **Serie A**, **Premier League**, **LaLiga**, **Bundesliga** and **Ligue 1 2026/27**, with live ESPN sync through a local anti-CORS server, a formation-aware live-XI mapper, dual radar cards, advanced stats, an 11v11 tactical matchup board with an automatic pre-match style brief, cross-league player scouting with similar-profile search, coach comparison radars and a verified Tier-1 **Mercato** section with an automatic market feed.
+A dependency-free match-analyst dashboard for **Serie A**, **Premier League**, **LaLiga**, **Bundesliga** and **Ligue 1 2026/27**, with live ESPN sync (direct HTTPS on static hosts, optional local proxy), a formation-aware live-XI mapper, dual radar cards, advanced stats, an 11v11 tactical matchup board with an automatic pre-match style brief, cross-league player scouting with similar-profile search, coach comparison radars and a verified Tier-1 **Mercato** section with an automatic market feed.
 
 The app runs entirely with native ES Modules: no build step, no bundler and no runtime dependencies.
 
@@ -54,16 +54,16 @@ $env:PORT=8788; node server/server.js
 - **LaLiga 2026/27** — all 20 teams, including Barcelona, Real Madrid, Atlético, Villarreal, Deportivo and the newly promoted sides, with real November 2026 squads.
 - **Bundesliga 2026/27** — all 18 teams, including Bayern, Dortmund, Leverkusen, Schalke, Hamburg and the promoted clubs, with real November 2026 squads.
 - **Ligue 1 2026/27** — all 18 teams from the ESPN `fra.1` snapshot, including PSG, Marseille, Lyon, Monaco, Lille, Lens, Rennes and the promoted sides, with 18-team standings, current managers, live XIs and the verified Robin Risser–Bayern dossier.
-- **Mercato 2026/27** — a separate tab with a manually verified Tier-1 transfer dossier and a live editorial feed. Every dossier entry must carry player, role, direction, other club, probability, status, source, date, URL and note. Teams without verified reporting stay empty and show “Nessuna trattativa Tier-1 confermata al momento”.
+- **Mercato 2026/27** — a separate tab with a manually verified Tier-1 transfer dossier and a live editorial feed when the local proxy is available. Every dossier entry must carry player, role, direction, other club, probability, status, source, date, URL and note. Teams without verified reporting stay empty and show “Nessuna trattativa Tier-1 confermata al momento”.
 - **Resto del Mondo** — additional league slot with Al-Hilal and the same rendering pipeline, ready to extend.
 - Every club crest and the five official league marks (Serie A, Premier League, LaLiga, Bundesliga, Ligue 1) are verified against their live CDNs with `npm run verify:logos`; Resto del Mondo uses a monochrome globe SVG.
 - Per-league isolated storage: every league keeps its own UI state, rosters, last-match cache and compact match cache under `th:<league>:*`.
 - Hybrid sync:
-  1. local server (`/api/espn/...`) when online;
-  2. direct ESPN request when the server is unavailable (local hosts only);
+  1. local server (`/api/espn/...`) when the app is served by `server/server.js` on port 8787;
+  2. direct ESPN HTTPS on GitHub Pages and any other static host;
   3. per-league `localStorage` snapshot;
   4. bundled 2026/27 baseline.
-- On static hosts such as GitHub Pages the app stays on the bundled 2026/27 baseline and shows `DATI BASELINE 2026/27`: ESPN does not send CORS headers, so a browser-only deployment cannot sync live data without the local Node proxy.
+- On GitHub Pages the app syncs live from ESPN over HTTPS and caches the result in `localStorage`; if ESPN is unreachable it falls back to the bundled 2026/27 baseline. The local Node proxy is optional and is never called from a static host.
 
 ### Tabs
 
@@ -73,7 +73,7 @@ $env:PORT=8788; node server/server.js
 4. **Classifica Live** — league-sized live standings (18–20 teams) with form, zone colouring, W/D/L badges and top-3 medals.
 5. **Statistiche Squadre** — 5 KPI cards, 4 sortable views (Generale, Attacco, Possesso, Difesa), team search.
 6. **Giocatori, Marcatori & Assist** — top scorers, top assists and 14 filterable player categories with team filter and search. Player names open the **Scheda & Simili** drawer: a 10-slice DataScout pizza, role-specific metrics and Top 5 cross-league similar profiles.
-7. **Mercato** — verified transfer dossier, team market panel, Tier-1 live feed, league/source/direction filters and a 5-minute automatic refresh. The probability scale is 85–99 agreement close, 65–80 advanced talks, 40–60 contacts, 15–35 enquiry.
+7. **Mercato** — verified transfer dossier, team market panel, Tier-1 live feed when the local proxy is available, league/source/direction filters and a 5-minute automatic refresh. The probability scale is 85–99 agreement close, 65–80 advanced talks, 40–60 contacts, 15–35 enquiry.
 
 ### Global tools
 
@@ -188,15 +188,15 @@ The live-XI suite validates every team’s 11 starters against the target format
 
 ## Deploy on GitHub Pages
 
-The app is a static site: no build step is required. The repository already contains `.nojekyll`, so the `css/`, `js/` and `data/` folders are served as-is.
+The app is a static site: no build step, no `gh` CLI and no terminal push are required. `.nojekyll` keeps `css/`, `js/` and `data/` served as-is.
 
-1. Open `https://github.com/mattiaguido10-creator/tactical-hub`.
-2. **Add file → Upload files** and upload the project contents (or drag the extracted `tactical-hub-pages` folder), keeping `index.html` at the repository root.
-3. Commit to `main`.
-4. If Pages is not enabled yet, open **Settings → Pages → Build and deployment**, choose **Deploy from a branch**, select `main` and `/ (root)`, then **Save**. This repository already has Pages enabled, so a commit to `main` triggers the rebuild automatically.
-5. Wait 1–2 minutes, then open `https://mattiaguido10-creator.github.io/tactical-hub/` (hard-refresh with `Ctrl+F5`).
+1. Open the project folder in VS Code.
+2. Open **Source Control** (`Ctrl+Shift+G`), stage the changes, write a commit message and click **Commit**.
+3. Click **Sync Changes** (or **Publish Branch** on a fresh clone). The local repository is already configured with `origin` = `https://github.com/mattiaguido10-creator/tactical-hub.git` and branch `main`.
+4. If this is the first publish, open the repository on GitHub → **Settings → Pages → Build and deployment** → **Deploy from a branch** → `main` / `/ (root)` → **Save**. This repository already has Pages enabled, so a commit to `main` rebuilds it automatically.
+5. Wait 1–2 minutes, then open `https://mattiaguido10-creator.github.io/tactical-hub/` and hard-refresh with `Ctrl+F5`.
 
-On Pages the header reports `DATI BASELINE 2026/27`; run `npm start` locally when live ESPN sync is needed.
+On Pages the header syncs directly from ESPN over HTTPS and stores data in `localStorage`; if ESPN is unreachable it shows the bundled 2026/27 baseline. Run `npm start` only when you want the local proxy and disk cache.
 
 ---
 

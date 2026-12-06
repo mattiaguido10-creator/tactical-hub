@@ -25,13 +25,19 @@ let serverBase = null;
 let serverProbe = null;
 let serverProbeFailedAt = 0;
 const serverCandidates = [];
-// GitHub Pages is a static host: there is no Node proxy, so keep the bundled
-// 2026/27 baseline instead of emitting blocked cross-origin ESPN requests.
-const STATIC_ONLY_HOST = typeof location !== 'undefined' && /(^|\.)github\.io$/i.test(location.hostname);
+// The Node proxy only exists when the app is served by server/server.js on
+// port 8787 (or opened from disk). GitHub Pages, a custom domain and any other
+// static server use ESPN over HTTPS directly, then localStorage and the
+// bundled 2026/27 baseline.
+const LOCAL_HOST_RE = /^(localhost|127\.0\.0\.1|\[::1\])$/i;
+const HAS_LOCATION = typeof location !== 'undefined';
+const IS_FILE = HAS_LOCATION && location.protocol === 'file:';
+const HAS_LOCAL_BACKEND = HAS_LOCATION && (
+  IS_FILE || (LOCAL_HOST_RE.test(location.hostname) && location.port === '8787')
+);
 
-if (typeof location !== 'undefined') {
-  if (location.protocol !== 'file:') serverCandidates.push(`${location.origin}/api`);
-  serverCandidates.push('http://localhost:8787/api');
+if (HAS_LOCAL_BACKEND) {
+  serverCandidates.push(IS_FILE ? 'http://localhost:8787/api' : `${location.origin}/api`);
 }
 
 function uniqueCandidates() {
@@ -49,6 +55,11 @@ async function fetchJSON(url, timeout = 15000) {
 }
 
 export async function checkServer() {
+  if (!HAS_LOCAL_BACKEND) {
+    serverBase = null;
+    state.serverOnline = false;
+    return false;
+  }
   for (const candidate of uniqueCandidates()) {
     try {
       const res = await fetchJSON(`${candidate}/health`, 1600);
@@ -70,7 +81,7 @@ export async function checkServer() {
 }
 
 async function ensureServer() {
-  if (STATIC_ONLY_HOST) return false;
+  if (!HAS_LOCAL_BACKEND) return false;
   if (state.serverOnline && serverBase) return true;
   if (serverProbe) return serverProbe;
   if (serverProbeFailedAt && Date.now() - serverProbeFailedAt < 60_000) return false;
@@ -99,7 +110,6 @@ async function getJson(league, path, timeout = 15000) {
       serverProbeFailedAt = Date.now();
     }
   }
-  if (STATIC_ONLY_HOST) throw new Error('Static hosting: bundled 2026/27 baseline');
   const res = await fetchJSON(directUrl(league, path), timeout);
   if (!res.ok) throw new Error(`ESPN ${res.status} for ${path}`);
   return await res.json();
@@ -528,11 +538,6 @@ export function applyCachedStatsToUI() {
 }
 
 export async function runFullAutoSync(force = false) {
-  if (STATIC_ONLY_HOST) {
-    updateStatus('DATI BASELINE 2026/27');
-    setSyncButton('Baseline 26/27');
-    return;
-  }
   if (state.isSyncingAll) return;
   const leagueKey = state.activeLeague;
   const espnLeague = state.league?.espnLeague;
@@ -611,11 +616,6 @@ export async function runFullAutoSync(force = false) {
 }
 
 export function startAutoSync() {
-  if (STATIC_ONLY_HOST) {
-    updateStatus('DATI BASELINE 2026/27');
-    setSyncButton('Baseline 26/27');
-    return;
-  }
   runFullAutoSync(false);
   setInterval(() => runFullAutoSync(false), 10 * 60 * 1000);
 }
