@@ -1,6 +1,10 @@
 server/cache/
+.cache/
+cache/
 __pycache__/
 *.pyc
+*.tmp
+*.temp
 _*
 tests/_*.js
 node_modules/
