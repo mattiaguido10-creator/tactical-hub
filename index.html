@@ -1,29 +1,96 @@
 <!DOCTYPE html>
-<html lang="it">
+<html lang="it" data-theme="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="referrer" content="no-referrer">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Tactical Hub Pro | Serie A · Premier League 2026/27</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script>
+        (function () {
+            try {
+                var savedTheme = localStorage.getItem('th_theme');
+                document.documentElement.setAttribute('data-theme', savedTheme === 'light' ? 'light' : 'dark');
+            } catch (err) {
+                document.documentElement.setAttribute('data-theme', 'dark');
+            }
+        })();
+    </script>
+    <title>Tactical Hub Pro | Serie A · Premier League · LaLiga · Bundesliga · Ligue 1 2026/27</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23090b10'/%3E%3Crect x='6' y='6' width='20' height='20' fill='none' stroke='%23f8fafc' stroke-width='1.4'/%3E%3Cpath d='M16 6v20' stroke='%23f8fafc' stroke-width='1.4'/%3E%3Ccircle cx='16' cy='16' r='4' fill='none' stroke='%23f87171' stroke-width='1.4'/%3E%3C/svg%3E">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/workspace.css">
+    <link rel="stylesheet" href="css/data.css">
+    <link rel="stylesheet" href="css/scouting.css">
+    <link rel="stylesheet" href="css/market.css">
+    <link rel="stylesheet" href="css/responsive.css">
 </head>
 <body>
 
+    <svg class="icon-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4.3-4.3"/></symbol>
+        <symbol id="i-laptop" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="12" rx="1"/><path d="M2 21h20"/></symbol>
+        <symbol id="i-smartphone" viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></symbol>
+        <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+        <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></symbol>
+        <symbol id="i-clipboard" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="1"/><path d="M9 4V2h6v2"/><path d="M9 10h6M9 14h6"/></symbol>
+        <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+        <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.4 2.3 3.6 5.4 3.6 9s-1.2 6.7-3.6 9c-2.4-2.3-3.6-5.4-3.6-9S9.6 5.3 12 3Z"/></symbol>
+        <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></symbol>
+        <symbol id="i-crosshair" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M22 12h-4M6 12H2M12 6V2M12 22v-4"/></symbol>
+        <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m7 15 4-4 4 4 5-7"/></symbol>
+        <symbol id="i-table" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18"/><path d="M3 9h18M9 3v18"/></symbol>
+        <symbol id="i-bar-chart" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 17v-5M12 17V8M17 17V5"/></symbol>
+        <symbol id="i-users" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+        <symbol id="i-arrow-up-right" viewBox="0 0 24 24"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></symbol>
+        <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5M12 15V3"/></symbol>
+        <symbol id="i-swap" viewBox="0 0 24 24"><path d="m17 1 4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="m7 23-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></symbol>
+        <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
+        <symbol id="i-flag" viewBox="0 0 24 24"><path d="M4 22V4"/><path d="M4 4c4-3 8 3 12 0v9c-4 3-8-3-12 0"/></symbol>
+        <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3Z"/></symbol>
+        <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 15H6L5 6M10 11v6M14 11v6"/></symbol>
+        <symbol id="i-rotate" viewBox="0 0 24 24"><path d="M3 4v6h6"/><path d="M3.5 15a9 9 0 1 0 .7-7.4L3 10"/></symbol>
+        <symbol id="i-newspaper" viewBox="0 0 24 24"><path d="M4 22h16a2 2 0 0 0 2-2V4H8v16a2 2 0 0 1-4 0V9h4"/><path d="M12 8h6M12 12h6M12 16h6"/></symbol>
+        <symbol id="i-ball" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m12 7 4 3-1.5 5h-5L8 10l4-3Z"/><path d="M12 3v4M4.5 9.5 8 10M6.5 19l3-4M17.5 19l-3-4M19.5 9.5 16 10"/></symbol>
+        <symbol id="i-check" viewBox="0 0 24 24"><path d="m20 6-11 11-5-5"/></symbol>
+        <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></symbol>
+        <symbol id="i-award" viewBox="0 0 24 24"><circle cx="12" cy="8" r="5"/><path d="m8.5 12.5-1.5 9 5-3 5 3-1.5-9"/></symbol>
+        <symbol id="i-timer" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></symbol>
+        <symbol id="i-key" viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6M15.5 7.5l3 3M18.5 4.5l3 3"/></symbol>
+        <symbol id="i-route" viewBox="0 0 24 24"><circle cx="6" cy="19" r="3"/><circle cx="18" cy="5" r="3"/><path d="M9 19h5a4 4 0 0 0 0-8h-4a4 4 0 0 1 0-8h5"/></symbol>
+        <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></symbol>
+        <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></symbol>
+        <symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+    </svg>
+
     <div id="device-modal" class="entry-modal-overlay">
-        <div class="entry-modal-card">
-            <button type="button" class="entry-modal-close" onclick="chiudiModalSubito('desktop')">✕</button>
-            <h2 style="font-size:1.3rem; margin-bottom:6px;">Tactical Hub 26/27 AUTO</h2>
-            <p style="font-size:0.86rem; color:var(--text-secondary);">Scegli il dispositivo (dati live e posizioni XI si aggiornano in automatico):</p>
+        <div class="entry-modal-card" role="dialog" aria-modal="true" aria-labelledby="device-modal-title">
+            <div class="entry-modal-kicker">Tactical Hub Pro 2026/27</div>
+            <button type="button" class="entry-modal-close" onclick="chiudiModalSubito('desktop')" aria-label="Chiudi">
+                <svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg>
+            </button>
+            <h2 id="device-modal-title">Scegli la postazione</h2>
+            <p class="entry-modal-copy">La dashboard si adatta al tuo schermo. Dati live e posizioni dell'XI si aggiornano in automatico.</p>
             <div class="modal-action-row">
-                <button type="button" class="action-select-btn btn-opt-desktop" onclick="chiudiModalSubito('desktop')">💻 Computer (Desktop)</button>
-                <button type="button" class="action-select-btn btn-opt-mobile" onclick="chiudiModalSubito('mobile')">📱 Smartphone (Mobile)</button>
+                <button type="button" class="action-select-btn btn-opt-desktop" onclick="chiudiModalSubito('desktop')">
+                    <svg class="icon" aria-hidden="true"><use href="#i-laptop"></use></svg>
+                    <span>Computer <small>Desktop</small></span>
+                </button>
+                <button type="button" class="action-select-btn btn-opt-mobile" onclick="chiudiModalSubito('mobile')">
+                    <svg class="icon" aria-hidden="true"><use href="#i-smartphone"></use></svg>
+                    <span>Smartphone <small>Mobile</small></span>
+                </button>
             </div>
+            <div class="entry-modal-foot">Puoi cambiare postazione in qualsiasi momento dal menu in alto.</div>
         </div>
     </div>
 
     <script>
         var currentDevice = 'desktop';
+        function deviceIcon(device) {
+            return '<svg class="icon" aria-hidden="true"><use href="' + (device === 'mobile' ? '#i-laptop' : '#i-smartphone') + '"></use></svg>';
+        }
         function chiudiModalSubito(t) {
             try {
                 currentDevice = t || 'desktop';
@@ -32,7 +99,7 @@
                 if (document.body) document.body.classList.toggle('mobile-mode', currentDevice === 'mobile');
                 var vi = document.getElementById('view-icon');
                 var vt = document.getElementById('view-text');
-                if (vi) vi.innerText = currentDevice === 'mobile' ? '💻' : '📱';
+                if (vi) vi.innerHTML = deviceIcon(currentDevice);
                 if (vt) vt.innerText = currentDevice === 'mobile' ? 'PC' : 'Mobile';
             } catch (e) {
                 var m2 = document.getElementById('device-modal');
@@ -43,47 +110,84 @@
     </script>
 
     <div class="search-overlay" id="search-overlay" onclick="closeGlobalSearch()">
-        <div class="search-panel" onclick="event.stopPropagation()">
+        <div class="search-panel" role="dialog" aria-modal="true" aria-labelledby="global-search-input" onclick="event.stopPropagation()">
             <div class="search-head">
-                <span class="search-icon">⌕</span>
+                <svg class="icon search-icon" aria-hidden="true"><use href="#i-search"></use></svg>
                 <input type="text" id="global-search-input" class="search-input" autocomplete="off" placeholder="Cerca squadra, allenatore o giocatore..." oninput="renderGlobalSearch(this.value)">
                 <button type="button" class="search-close" onclick="closeGlobalSearch()">ESC</button>
             </div>
             <div id="search-results" class="search-results"></div>
-            <div class="search-hint">Ctrl + K per aprire • Esc per chiudere • Cerca in Serie A, Premier League e Resto del Mondo</div>
+            <div class="search-hint">Ctrl + K per aprire · Esc per chiudere · Serie A, Premier League, LaLiga, Bundesliga, Ligue 1 e Resto del Mondo</div>
         </div>
     </div>
 
     <div class="container">
         <header>
-            <div class="brand-block">
-                <div class="brand-title">TACTICAL <span>HUB</span> PRO</div>
-                <span class="league-badge" id="league-badge">Serie A (Italy D1)</span>
-                <div class="live-pill" id="live-badge"><span class="live-dot"></span> <span id="live-status-text">AUTO-SYNC PRONTO</span></div>
-                <button type="button" class="sync-now-btn" id="auto-sync-btn" onclick="runFullAutoSync(true)">↻ Forza Sync Completo</button>
+            <div class="header-top">
+                <div class="brand-block">
+                    <div class="brand-title">Tactical <span>Hub</span> Pro</div>
+                    <div class="brand-kicker">Football analysis desk · 2026/27</div>
+                </div>
+                <div class="header-meta">
+                    <span class="league-badge" id="league-badge" title="Serie A (Italy D1)" aria-label="Serie A (Italy D1)">
+                        <span class="league-logo">
+                            <img src="https://media.api-sports.io/football/leagues/135.png" alt="" decoding="async" referrerpolicy="no-referrer" onerror="this.parentElement.classList.add('is-broken')">
+                            <span class="league-logo-fallback" aria-hidden="true">ITA</span>
+                        </span>
+                        <span class="league-badge-label">Serie A</span>
+                    </span>
+                    <div class="live-pill" id="live-badge"><span class="live-dot"></span> <span id="live-status-text">AUTO-SYNC PRONTO</span></div>
+                    <button type="button" class="sync-now-btn" id="auto-sync-btn" onclick="runFullAutoSync(true)">
+                        <svg class="icon" aria-hidden="true"><use href="#i-refresh"></use></svg>
+                        <span id="sync-btn-label">Forza sync</span>
+                    </button>
+                </div>
+                <div class="header-actions">
+                    <button type="button" class="search-trigger" onclick="openGlobalSearch()" title="Cerca squadre, allenatori e giocatori (Ctrl+K)">
+                        <svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg>
+                        <span class="search-trigger-label">Cerca</span>
+                        <kbd>Ctrl K</kbd>
+                    </button>
+                    <button class="device-toggle-btn" id="view-toggle" onclick="toggleDispositivo()">
+                        <span id="view-icon" class="icon-slot"><svg class="icon" aria-hidden="true"><use href="#i-smartphone"></use></svg></span>
+                        <span id="view-text">Mobile</span>
+                    </button>
+                    <button type="button" class="theme-toggle-btn" id="theme-toggle" title="Passa allo stile chiaro" aria-label="Passa allo stile chiaro">
+                        <span id="theme-icon" class="icon-slot"><svg class="icon" aria-hidden="true"><use href="#i-sun"></use></svg></span>
+                        <span id="theme-text">Chiaro</span>
+                    </button>
+                </div>
             </div>
             <div class="controls-toolbar">
-                <div class="segmented-league">
-                    <button class="seg-btn active" id="btn-cat-seriea" data-league="serie_a" onclick="selezionaCategoria('serie_a')">Serie A (20)</button>
-                    <button class="seg-btn" id="btn-cat-premier" data-league="premier_league" onclick="selezionaCategoria('premier_league')">Premier League (20)</button>
-                    <button class="seg-btn" id="btn-cat-mondo" data-league="resto_mondo" onclick="selezionaCategoria('resto_mondo')">Resto del Mondo</button>
-                </div>
-                <div class="coach-picker-wrapper" id="coach-dropdown">
-                    <button type="button" class="coach-picker-trigger" onclick="toggleDropdown(event)">
+                <div class="league-picker-wrapper picker-wrapper" id="league-dropdown">
+                    <button type="button" class="league-picker-trigger picker-trigger" id="league-dropdown-trigger" onclick="toggleLeagueDropdown(event)" aria-haspopup="listbox" aria-expanded="false" aria-controls="league-dropdown-menu">
                         <div class="picker-profile">
-                            <img id="dropdown-active-logo" src="" alt="" onerror="this.style.visibility='hidden'">
+                            <span class="league-logo" id="league-active-badge">
+                                <img src="https://media.api-sports.io/football/leagues/135.png" alt="" decoding="async" referrerpolicy="no-referrer" onerror="this.parentElement.classList.add('is-broken')">
+                                <span class="league-logo-fallback" aria-hidden="true">ITA</span>
+                            </span>
+                            <div class="picker-meta">
+                                <div class="picker-coach-name" id="league-active-name">Serie A</div>
+                                <div class="picker-team-name" id="league-active-meta">20 squadre · 2026/27</div>
+                            </div>
+                        </div>
+                        <span class="picker-chevron"><svg class="icon" aria-hidden="true"><use href="#i-chevron-down"></use></svg></span>
+                    </button>
+                    <div class="league-picker-menu picker-menu" id="league-dropdown-menu" role="listbox" aria-label="Campionato"></div>
+                </div>
+                <div class="coach-picker-wrapper picker-wrapper" id="coach-dropdown">
+                    <button type="button" class="coach-picker-trigger picker-trigger" onclick="toggleDropdown(event)">
+                        <div class="picker-profile">
+                            <span class="picker-logo"><img id="dropdown-active-logo" src="" alt="" onerror="this.style.visibility='hidden'"></span>
                             <div class="picker-meta">
                                 <div class="picker-coach-name" id="dropdown-active-name">Caricamento...</div>
                                 <div class="picker-team-name" id="dropdown-active-team">Serie A</div>
                             </div>
                         </div>
-                        <span class="picker-chevron">▼</span>
+                        <span class="picker-chevron"><svg class="icon" aria-hidden="true"><use href="#i-chevron-down"></use></svg></span>
                     </button>
-                    <div class="coach-picker-menu" id="dropdown-menu-list"></div>
+                    <div class="coach-picker-menu picker-menu" id="dropdown-menu-list"></div>
                 </div>
-                <button class="device-toggle-btn" id="view-toggle" onclick="toggleDispositivo()">
-                    <span id="view-icon">📱</span> <span id="view-text">Mobile</span>
-                </button>
             </div>
         </header>
 
@@ -94,41 +198,71 @@
                     <h1 id="coach-name">Nome Allenatore</h1>
                     <div class="overview-meta-bar">
                         <span class="style-badge" id="coach-style-tag">STILE</span>
-                        <span id="coach-team">Squadra</span> • <span id="coach-philosophy">Filosofia</span>
+                        <span id="coach-team">Squadra</span>
+                        <span class="meta-divider" aria-hidden="true"></span>
+                        <span id="coach-philosophy">Filosofia</span>
                     </div>
                 </div>
             </div>
             <div class="overview-badges-right">
                 <div class="system-badge-large"><span class="label">Sistema</span><span class="val" id="coach-system">4-3-3</span></div>
-                <div class="system-badge-large"><span class="label">Non Possesso</span><span class="val" id="coach-nonposs-badge" style="color:var(--accent-amber); font-size:1rem;">4-4-2</span></div>
+                <div class="system-badge-large"><span class="label">Non possesso</span><span class="val val-secondary" id="coach-nonposs-badge">4-4-2</span></div>
             </div>
         </div>
 
         <div class="tactical-quick-strip" id="tactical-quick-strip"></div>
 
-        <div class="section-tabs">
-            <button class="sec-tab-btn active" id="tab-btn-campo" onclick="switchTab('campo', this)">Lavagna Tattica 11</button>
-            <button class="sec-tab-btn" id="tab-btn-matchup" onclick="switchTab('matchup', this)">⚔ Matchup 11v11</button>
-            <button class="sec-tab-btn" id="tab-btn-dna" onclick="switchTab('dna', this)">DNA, Radar & Come Gioca</button>
-            <button class="sec-tab-btn" id="tab-btn-classifica" onclick="switchTab('classifica', this)">Classifica Live</button>
-            <button class="sec-tab-btn" id="tab-btn-squadre" onclick="switchTab('squadre-stats', this)">Statistiche Squadre</button>
-            <button class="sec-tab-btn" id="tab-btn-statistiche" onclick="switchTab('statistiche', this)">Giocatori, Marcatori & Assist</button>
+        <div class="section-tabs" role="tablist">
+            <button class="sec-tab-btn active" id="tab-btn-campo" onclick="switchTab('campo', this)">
+                <svg class="icon" aria-hidden="true"><use href="#i-grid"></use></svg><span>Lavagna tattica</span>
+            </button>
+            <button class="sec-tab-btn" id="tab-btn-matchup" onclick="switchTab('matchup', this)">
+                <svg class="icon" aria-hidden="true"><use href="#i-crosshair"></use></svg><span>Matchup 11v11</span>
+            </button>
+            <button class="sec-tab-btn" id="tab-btn-dna" onclick="switchTab('dna', this)">
+                <svg class="icon" aria-hidden="true"><use href="#i-chart"></use></svg><span>DNA e radar</span>
+            </button>
+            <button class="sec-tab-btn" id="tab-btn-classifica" onclick="switchTab('classifica', this)">
+                <svg class="icon" aria-hidden="true"><use href="#i-table"></use></svg><span>Classifica live</span>
+            </button>
+            <button class="sec-tab-btn" id="tab-btn-squadre" onclick="switchTab('squadre-stats', this)">
+                <svg class="icon" aria-hidden="true"><use href="#i-bar-chart"></use></svg><span>Statistiche squadre</span>
+            </button>
+            <button class="sec-tab-btn" id="tab-btn-statistiche" onclick="switchTab('statistiche', this)">
+                <svg class="icon" aria-hidden="true"><use href="#i-users"></use></svg><span>Giocatori e leader</span>
+            </button>
+            <button class="sec-tab-btn" id="tab-btn-mercato" onclick="switchTab('mercato', this)">
+                <svg class="icon" aria-hidden="true"><use href="#i-newspaper"></use></svg><span>Mercato</span>
+            </button>
         </div>
 
         <div id="campo" class="tab-content active">
             <div class="pitch-toolbar">
-                <div class="last-match-status" id="last-match-info"><span>📋</span> <span><strong>XI Auto-Sync 26/27</strong></span></div>
+                <div class="last-match-status" id="last-match-info">
+                    <svg class="icon" aria-hidden="true"><use href="#i-clipboard"></use></svg>
+                    <span><strong>XI auto-sync 26/27</strong></span>
+                </div>
                 <div class="pitch-actions">
-                    <div class="phase-seg">
+                    <div class="phase-seg" aria-label="Fase di gioco">
                         <button class="phase-btn active" id="phase-base" onclick="setPitchPhase('base')">Base</button>
                         <button class="phase-btn" id="phase-possesso" onclick="setPitchPhase('possesso')">Possesso</button>
-                        <button class="phase-btn" id="phase-difesa" onclick="setPitchPhase('difesa')">Non Possesso</button>
+                        <button class="phase-btn" id="phase-difesa" onclick="setPitchPhase('difesa')">Non possesso</button>
                     </div>
-                    <button class="mini-tool-btn active" id="btn-live-xi" onclick="toggleLiveLineup()">↻ XI Ultima Gara</button>
-                    <button class="mini-tool-btn" id="btn-all-arrows" onclick="toggleAllArrows()">➹ Tutte le Frecce</button>
-                    <button class="mini-tool-btn" id="btn-zones" onclick="toggleZones()">▦ Zone Tattiche</button>
-                    <button class="mini-tool-btn" onclick="downloadPitchSVG()" title="Esporta la lavagna in SVG">⤓ SVG</button>
-                    <button class="mini-tool-btn" onclick="downloadPitchPNG()" title="Esporta la lavagna in PNG">⤓ PNG</button>
+                    <button class="mini-tool-btn active" id="btn-live-xi" onclick="toggleLiveLineup()">
+                        <svg class="icon" aria-hidden="true"><use href="#i-refresh"></use></svg><span>XI ultima gara</span>
+                    </button>
+                    <button class="mini-tool-btn" id="btn-all-arrows" onclick="toggleAllArrows()">
+                        <svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"></use></svg><span>Tutte le frecce</span>
+                    </button>
+                    <button class="mini-tool-btn" id="btn-zones" onclick="toggleZones()">
+                        <svg class="icon" aria-hidden="true"><use href="#i-grid"></use></svg><span>Zone tattiche</span>
+                    </button>
+                    <button class="mini-tool-btn" onclick="downloadPitchSVG()" title="Esporta la lavagna in SVG">
+                        <svg class="icon" aria-hidden="true"><use href="#i-download"></use></svg><span>SVG</span>
+                    </button>
+                    <button class="mini-tool-btn" onclick="downloadPitchPNG()" title="Esporta la lavagna in PNG">
+                        <svg class="icon" aria-hidden="true"><use href="#i-download"></use></svg><span>PNG</span>
+                    </button>
                 </div>
             </div>
 
@@ -136,27 +270,27 @@
                 <div>
                     <div class="pitch-board" id="pitch">
                         <svg class="pitch-svg-layer zones-overlay" id="zones-layer" viewBox="0 0 1000 680">
-                            <rect x="40" y="30" width="920" height="115" fill="rgba(56,189,248,0.06)" />
-                            <rect x="40" y="145" width="920" height="125" fill="rgba(245,158,11,0.07)" />
-                            <rect x="40" y="270" width="920" height="140" fill="rgba(255,255,255,0.04)" />
-                            <rect x="40" y="410" width="920" height="125" fill="rgba(245,158,11,0.07)" />
-                            <rect x="40" y="535" width="920" height="115" fill="rgba(56,189,248,0.06)" />
-                            <rect x="660" y="270" width="135" height="140" fill="rgba(239,68,68,0.12)" stroke="rgba(239,68,68,0.4)" stroke-dasharray="4 4" />
-                            <text x="672" y="292" fill="rgba(255,255,255,0.5)" font-size="14" font-weight="800">ZONA 14</text>
+                            <rect x="40" y="30" width="920" height="115" class="pitch-zone-a" fill="rgba(255,255,255,0.04)" />
+                            <rect x="40" y="145" width="920" height="125" class="pitch-zone-b" fill="rgba(255,255,255,0.03)" />
+                            <rect x="40" y="270" width="920" height="140" class="pitch-zone-c" fill="rgba(255,255,255,0.02)" />
+                            <rect x="40" y="410" width="920" height="125" class="pitch-zone-b" fill="rgba(255,255,255,0.03)" />
+                            <rect x="40" y="535" width="920" height="115" class="pitch-zone-a" fill="rgba(255,255,255,0.04)" />
+                            <rect x="660" y="270" width="135" height="140" class="pitch-zone-target" fill="rgba(248,113,113,0.14)" stroke="rgba(255,255,255,0.28)" stroke-dasharray="4 4" />
+                            <text x="672" y="292" class="pitch-zone-label" fill="rgba(255,255,255,0.72)" font-size="13" font-weight="600" font-family="IBM Plex Mono, monospace">ZONA 14</text>
                         </svg>
                         <svg class="pitch-svg-layer" viewBox="0 0 1000 680">
-                            <rect x="40" y="30" width="920" height="620" fill="none" stroke="var(--pitch-lines)" stroke-width="1.6" />
-                            <line x1="500" y1="30" x2="500" y2="650" stroke="var(--pitch-lines)" stroke-width="1.6" />
-                            <circle cx="500" cy="340" r="85" fill="none" stroke="var(--pitch-lines)" stroke-width="1.6" />
-                            <circle cx="500" cy="340" r="3" fill="var(--pitch-lines)" />
-                            <rect x="40" y="165" width="165" height="350" fill="none" stroke="var(--pitch-lines)" stroke-width="1.6" />
-                            <rect x="40" y="255" width="60" height="170" fill="none" stroke="var(--pitch-lines)" stroke-width="1.6" />
-                            <circle cx="155" cy="340" r="3" fill="var(--pitch-lines)" />
-                            <path d="M 205 285 A 85 85 0 0 1 205 395" fill="none" stroke="var(--pitch-lines)" stroke-width="1.6" />
-                            <rect x="795" y="165" width="165" height="350" fill="none" stroke="var(--pitch-lines)" stroke-width="1.6" />
-                            <rect x="900" y="255" width="60" height="170" fill="none" stroke="var(--pitch-lines)" stroke-width="1.6" />
-                            <circle cx="845" cy="340" r="3" fill="var(--pitch-lines)" />
-                            <path d="M 795 285 A 85 85 0 0 0 795 395" fill="none" stroke="var(--pitch-lines)" stroke-width="1.6" />
+                            <rect x="40" y="30" width="920" height="620" fill="none" class="pitch-mark-line" stroke="rgba(255,255,255,0.22)" stroke-width="1.6" />
+                            <line x1="500" y1="30" x2="500" y2="650" class="pitch-mark-line" stroke="rgba(255,255,255,0.22)" stroke-width="1.6" />
+                            <circle cx="500" cy="340" r="85" fill="none" class="pitch-mark-line" stroke="rgba(255,255,255,0.22)" stroke-width="1.6" />
+                            <circle cx="500" cy="340" r="3" class="pitch-mark-dot" fill="rgba(255,255,255,0.22)" />
+                            <rect x="40" y="165" width="165" height="350" fill="none" class="pitch-mark-line" stroke="rgba(255,255,255,0.22)" stroke-width="1.6" />
+                            <rect x="40" y="255" width="60" height="170" fill="none" class="pitch-mark-line" stroke="rgba(255,255,255,0.22)" stroke-width="1.6" />
+                            <circle cx="155" cy="340" r="3" class="pitch-mark-dot" fill="rgba(255,255,255,0.22)" />
+                            <path d="M 205 285 A 85 85 0 0 1 205 395" fill="none" class="pitch-mark-line" stroke="rgba(255,255,255,0.22)" stroke-width="1.6" />
+                            <rect x="795" y="165" width="165" height="350" fill="none" class="pitch-mark-line" stroke="rgba(255,255,255,0.22)" stroke-width="1.6" />
+                            <rect x="900" y="255" width="60" height="170" fill="none" class="pitch-mark-line" stroke="rgba(255,255,255,0.22)" stroke-width="1.6" />
+                            <circle cx="845" cy="340" r="3" class="pitch-mark-dot" fill="rgba(255,255,255,0.22)" />
+                            <path d="M 795 285 A 85 85 0 0 0 795 395" fill="none" class="pitch-mark-line" stroke="rgba(255,255,255,0.22)" stroke-width="1.6" />
                         </svg>
                         <svg class="pitch-svg-layer" id="arrows-layer" viewBox="0 0 1000 680"></svg>
                         <div id="players-layer"></div>
@@ -177,30 +311,48 @@
                             <div class="titolarita-pill" id="hud-tit">95% TIT</div>
                         </div>
                         <div class="scouting-entry">
-                            <div class="scouting-entry-label">Compito Tattico Chiave</div>
+                            <div class="scouting-entry-label">Compito tattico chiave</div>
                             <div class="scouting-entry-body" id="hud-task">-</div>
                         </div>
                         <div class="scouting-entry">
-                            <div class="scouting-entry-label">Movimento & Spazi Attaccati</div>
+                            <div class="scouting-entry-label">Movimento e spazi attaccati</div>
                             <div class="scouting-entry-body" id="hud-movement">-</div>
                             <div class="hud-extra-meta" id="hud-extra-meta"></div>
                         </div>
+                        <button type="button" class="hud-scout-btn" onclick="openPlayerFromHud()">
+                            <svg class="icon" aria-hidden="true"><use href="#i-users"></use></svg>
+                            <span>Scheda &amp; Simili</span>
+                            <svg class="icon hud-scout-arrow" aria-hidden="true"><use href="#i-arrow-up-right"></use></svg>
+                        </button>
                     </div>
 
                     <div class="setpieces-panel">
+                        <div class="panel-label">Palle inattive</div>
                         <div class="setpieces-grid">
-                            <div class="sp-col"><div class="sp-title">🥅 Rigoristi</div><div class="sp-list" id="sp-pen"></div></div>
-                            <div class="sp-col"><div class="sp-title">🎯 Punizioni</div><div class="sp-list" id="sp-fk"></div></div>
-                            <div class="sp-col"><div class="sp-title">🚩 Angoli</div><div class="sp-list" id="sp-ck"></div></div>
+                            <div class="sp-col"><div class="sp-title"><svg class="icon" aria-hidden="true"><use href="#i-target"></use></svg>Rigoristi</div><div class="sp-list" id="sp-pen"></div></div>
+                            <div class="sp-col"><div class="sp-title"><svg class="icon" aria-hidden="true"><use href="#i-crosshair"></use></svg>Punizioni</div><div class="sp-list" id="sp-fk"></div></div>
+                            <div class="sp-col"><div class="sp-title"><svg class="icon" aria-hidden="true"><use href="#i-flag"></use></svg>Angoli</div><div class="sp-list" id="sp-ck"></div></div>
                         </div>
                     </div>
 
                     <div class="ballottaggi-panel">
                         <div class="ballottaggi-header">
-                            <div class="ball-title"><span>⇄</span> Ballottaggi Ufficiali</div>
+                            <div class="ball-title"><svg class="icon" aria-hidden="true"><use href="#i-swap"></use></svg>Ballottaggi ufficiali</div>
                             <div class="ball-sub">Clicca per scambiare</div>
                         </div>
                         <div class="ball-list-scroll" id="ballottaggi-list"></div>
+                    </div>
+
+                    <div class="team-market-panel" id="team-market-panel" hidden>
+                        <div class="team-market-header">
+                            <div class="panel-label"><svg class="icon" aria-hidden="true"><use href="#i-newspaper"></use></svg>Mercato Tier-1</div>
+                            <span class="sync-tag"><span id="team-market-count">0</span> <span id="team-market-label">voci</span></span>
+                        </div>
+                        <div class="team-market-list" id="team-market-list"></div>
+                        <button type="button" class="team-market-link" onclick="openTeamMarket()">
+                            Apri schedario Mercato
+                            <svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"></use></svg>
+                        </button>
                     </div>
                 </div>
             </div>
@@ -221,60 +373,96 @@
                     <select class="stats-select" id="matchup-away-formation" onchange="matchupSetFormation('away', this.value)"></select>
                 </div>
                 <div class="pitch-actions matchup-actions">
-                    <button class="mini-tool-btn" id="matchup-draw-btn" onclick="toggleMatchupDraw()">✎ Frecce Libere</button>
-                    <button class="mini-tool-btn" onclick="clearMatchupArrows()">⌫ Cancella Frecce</button>
-                    <button class="mini-tool-btn" onclick="resetMatchup()">↺ Reset</button>
-                    <button class="mini-tool-btn" onclick="downloadMatchupSVG()">⤓ SVG</button>
-                    <button class="mini-tool-btn" onclick="downloadMatchupPNG()">⤓ PNG</button>
+                    <button class="mini-tool-btn" id="matchup-draw-btn" onclick="toggleMatchupDraw()">
+                        <svg class="icon" aria-hidden="true"><use href="#i-pencil"></use></svg><span>Frecce libere</span>
+                    </button>
+                    <button class="mini-tool-btn" onclick="clearMatchupArrows()">
+                        <svg class="icon" aria-hidden="true"><use href="#i-trash"></use></svg><span>Cancella frecce</span>
+                    </button>
+                    <button class="mini-tool-btn" onclick="resetMatchup()">
+                        <svg class="icon" aria-hidden="true"><use href="#i-rotate"></use></svg><span>Reset</span>
+                    </button>
+                    <button class="mini-tool-btn" onclick="downloadMatchupSVG()">
+                        <svg class="icon" aria-hidden="true"><use href="#i-download"></use></svg><span>SVG</span>
+                    </button>
+                    <button class="mini-tool-btn" onclick="downloadMatchupPNG()">
+                        <svg class="icon" aria-hidden="true"><use href="#i-download"></use></svg><span>PNG</span>
+                    </button>
                 </div>
             </div>
             <div class="matchup-board" id="matchup-board">
                 <svg class="pitch-svg-layer" viewBox="0 0 1000 680">
-                    <rect x="40" y="30" width="920" height="620" fill="none" stroke="var(--pitch-lines)" stroke-width="1.6" />
-                    <line x1="500" y1="30" x2="500" y2="650" stroke="var(--pitch-lines)" stroke-width="1.6" />
-                    <circle cx="500" cy="340" r="85" fill="none" stroke="var(--pitch-lines)" stroke-width="1.6" />
-                    <circle cx="500" cy="340" r="3" fill="var(--pitch-lines)" />
-                    <rect x="40" y="165" width="165" height="350" fill="none" stroke="var(--pitch-lines)" stroke-width="1.6" />
-                    <rect x="40" y="255" width="60" height="170" fill="none" stroke="var(--pitch-lines)" stroke-width="1.6" />
-                    <circle cx="155" cy="340" r="3" fill="var(--pitch-lines)" />
-                    <path d="M 205 285 A 85 85 0 0 1 205 395" fill="none" stroke="var(--pitch-lines)" stroke-width="1.6" />
-                    <rect x="795" y="165" width="165" height="350" fill="none" stroke="var(--pitch-lines)" stroke-width="1.6" />
-                    <rect x="900" y="255" width="60" height="170" fill="none" stroke="var(--pitch-lines)" stroke-width="1.6" />
-                    <circle cx="845" cy="340" r="3" fill="var(--pitch-lines)" />
-                    <path d="M 795 285 A 85 85 0 0 0 795 395" fill="none" stroke="var(--pitch-lines)" stroke-width="1.6" />
+                    <rect x="40" y="30" width="920" height="620" fill="none" class="pitch-mark-line" stroke="rgba(255,255,255,0.22)" stroke-width="1.6" />
+                    <line x1="500" y1="30" x2="500" y2="650" class="pitch-mark-line" stroke="rgba(255,255,255,0.22)" stroke-width="1.6" />
+                    <circle cx="500" cy="340" r="85" fill="none" class="pitch-mark-line" stroke="rgba(255,255,255,0.22)" stroke-width="1.6" />
+                    <circle cx="500" cy="340" r="3" class="pitch-mark-dot" fill="rgba(255,255,255,0.22)" />
+                    <rect x="40" y="165" width="165" height="350" fill="none" class="pitch-mark-line" stroke="rgba(255,255,255,0.22)" stroke-width="1.6" />
+                    <rect x="40" y="255" width="60" height="170" fill="none" class="pitch-mark-line" stroke="rgba(255,255,255,0.22)" stroke-width="1.6" />
+                    <circle cx="155" cy="340" r="3" class="pitch-mark-dot" fill="rgba(255,255,255,0.22)" />
+                    <path d="M 205 285 A 85 85 0 0 1 205 395" fill="none" class="pitch-mark-line" stroke="rgba(255,255,255,0.22)" stroke-width="1.6" />
+                    <rect x="795" y="165" width="165" height="350" fill="none" class="pitch-mark-line" stroke="rgba(255,255,255,0.22)" stroke-width="1.6" />
+                    <rect x="900" y="255" width="60" height="170" fill="none" class="pitch-mark-line" stroke="rgba(255,255,255,0.22)" stroke-width="1.6" />
+                    <circle cx="845" cy="340" r="3" class="pitch-mark-dot" fill="rgba(255,255,255,0.22)" />
+                    <path d="M 795 285 A 85 85 0 0 0 795 395" fill="none" class="pitch-mark-line" stroke="rgba(255,255,255,0.22)" stroke-width="1.6" />
                 </svg>
                 <svg class="pitch-svg-layer" id="matchup-arrows-layer" viewBox="0 0 1000 680"></svg>
                 <div id="matchup-players-layer"></div>
             </div>
             <div class="matchup-help" id="matchup-help"></div>
             <div class="matchup-readout" id="matchup-readout"></div>
+            <section class="matchup-brief" id="matchup-brief" aria-live="polite"></section>
         </div>
+
         <div id="dna" class="tab-content">
             <div class="radar-section-header">
-                <div>
-                    <h2 style="font-size:1.15rem; font-weight:800; color:#fff;">Profilo Tattico Radiale Allenatore (Offensive & Defensive Style)</h2>
-                    <div style="font-size:0.78rem; color:var(--text-secondary);">Grafico polare a 10 parametri stile DataScout • Passa sopra gli spicchi per i dettagli o clicca ↓ per scaricare</div>
+                <div class="radar-heading">
+                    <h2 class="radar-title">Profilo tattico radiale</h2>
+                    <p class="radar-sub">Dieci parametri per leggere il gioco offensivo e difensivo. Passa sopra gli spicchi per i dettagli o scarica il grafico.</p>
                 </div>
-                <div class="pill-group">
-                    <button class="stat-pill active" id="radar-lang-en" onclick="setRadarLang('en')">Etichette DataScout (EN)</button>
-                    <button class="stat-pill" id="radar-lang-it" onclick="setRadarLang('it')">Etichette Italiano (IT)</button>
+                <div class="radar-header-actions">
+                    <div class="pill-group">
+                        <button class="stat-pill active" id="radar-lang-en" onclick="setRadarLang('en')">Etichette DataScout</button>
+                        <button class="stat-pill" id="radar-lang-it" onclick="setRadarLang('it')">Etichette italiano</button>
+                    </div>
+                    <div class="coach-compare-control" id="coach-compare-control">
+                        <button type="button" class="coach-compare-trigger" id="coach-compare-trigger" onclick="toggleCoachComparePicker(event)" aria-haspopup="listbox" aria-expanded="false">
+                            <svg class="icon" aria-hidden="true"><use href="#i-users"></use></svg>
+                            <span>Confronta con altro Allenatore</span>
+                            <svg class="icon coach-compare-chevron" aria-hidden="true"><use href="#i-chevron-down"></use></svg>
+                        </button>
+                        <div class="coach-compare-menu" id="coach-compare-menu">
+                            <div class="coach-compare-search-wrap">
+                                <svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg>
+                                <input type="text" id="coach-compare-search" class="coach-compare-search" placeholder="Cerca allenatore o squadra..." oninput="renderCoachCompareOptions(this.value)" autocomplete="off">
+                            </div>
+                            <div class="coach-compare-options" id="coach-compare-options"></div>
+                            <div class="coach-compare-menu-foot">Sei competizioni · confronto cross-league</div>
+                        </div>
+                    </div>
                 </div>
             </div>
             <div class="radar-cards-grid" id="radar-cards-container"></div>
+            <section class="coach-compare-panel" id="coach-compare-panel" hidden></section>
 
             <div class="dna-layout">
-                <div class="dna-card"><div class="dna-title">Parametri Tattici Squadra</div><div id="metrics-container"></div></div>
+                <div class="dna-card"><div class="dna-title">Parametri tattici squadra</div><div id="metrics-container"></div></div>
                 <div class="dna-card">
-                    <div class="dna-title">Come Gioca il Mister (Analisi Stile)</div>
-                    <p id="coach-essay" style="color:#e2e8f0; font-size:0.94rem; line-height:1.65; margin-bottom:16px;"></p>
-                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
-                        <div class="scouting-entry" style="margin:0;"><div class="scouting-entry-label" style="color:var(--accent-green);">✓ Punti di Forza</div><div class="scouting-entry-body" id="coach-strengths"></div></div>
-                        <div class="scouting-entry" style="margin:0;"><div class="scouting-entry-label" style="color:var(--accent-red);">! Punti Deboli</div><div class="scouting-entry-body" id="coach-weaknesses"></div></div>
+                    <div class="dna-title">Come gioca il mister</div>
+                    <p id="coach-essay" class="coach-essay"></p>
+                    <div class="coach-verdict-grid">
+                        <div class="scouting-entry strength-entry">
+                            <div class="scouting-entry-label strength-label"><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>Punti di forza</div>
+                            <div class="scouting-entry-body" id="coach-strengths"></div>
+                        </div>
+                        <div class="scouting-entry weakness-entry">
+                            <div class="scouting-entry-label weakness-label"><svg class="icon" aria-hidden="true"><use href="#i-alert"></use></svg>Punti deboli</div>
+                            <div class="scouting-entry-body" id="coach-weaknesses"></div>
+                        </div>
                     </div>
                 </div>
             </div>
 
-            <div class="dna-title" style="margin-bottom:10px;" id="dossier-title">Dossier Tattico Avanzato Serie A 2026/27</div>
+            <div class="dna-title dossier-heading" id="dossier-title">Dossier tattico avanzato</div>
             <div class="dossier-grid" id="dossier-container"></div>
             <div class="tactical-phases-grid" id="fasi-container"></div>
         </div>
@@ -283,14 +471,16 @@
             <div class="table-card">
                 <div class="table-header-bar">
                     <div>
-                        <strong style="font-size:1.05rem;" id="classifica-title">Classifica Serie A 2026/2027</strong>
-                        <div style="font-size:0.74rem; color:var(--text-muted);" id="standings-subtitle">Auto-sync attivo • Clicca su una squadra per aprire la Lavagna Tattica</div>
+                        <strong class="table-title" id="classifica-title">Classifica Serie A 2026/2027</strong>
+                        <div class="table-sub" id="standings-subtitle">Auto-sync attivo · Clicca su una squadra per aprire la lavagna tattica</div>
                     </div>
-                    <button class="mini-tool-btn active" onclick="runFullAutoSync(true)">↻ Aggiorna Tutto Live</button>
+                    <button class="mini-tool-btn" onclick="runFullAutoSync(true)">
+                        <svg class="icon" aria-hidden="true"><use href="#i-refresh"></use></svg><span>Aggiorna live</span>
+                    </button>
                 </div>
                 <div class="table-responsive">
-                    <table class="pro-table">
-                        <thead><tr><th>#</th><th>Squadra</th><th>PT</th><th>G</th><th>V</th><th>N</th><th>P</th><th>GF</th><th>GS</th><th>DR</th></tr></thead>
+                    <table class="pro-table standings-table">
+                        <thead><tr><th>#</th><th>Squadra</th><th class="num">PT</th><th class="num">G</th><th class="num">V</th><th class="num">N</th><th class="num">P</th><th class="num">GF</th><th class="num">GS</th><th class="num">DR</th></tr></thead>
                         <tbody id="standings-body"></tbody>
                     </table>
                 </div>
@@ -299,19 +489,19 @@
 
         <div id="squadre-stats" class="tab-content">
             <div class="league-kpi-strip">
-                <div class="kpi-box"><div class="kpi-num" id="kpi-pg">110</div><div class="kpi-lbl">Partite Giocate</div></div>
-                <div class="kpi-box"><div class="kpi-num" id="kpi-gol" style="color:var(--accent-amber);">342</div><div class="kpi-lbl" id="kpi-gol-lbl">Gol Totali (3.11 / gara)</div></div>
-                <div class="kpi-box"><div class="kpi-num" id="kpi-over" style="color:var(--accent-green);">60.0%</div><div class="kpi-lbl">Partite Over 2.5</div></div>
-                <div class="kpi-box"><div class="kpi-num" id="kpi-btts" style="color:var(--accent-blue);">58.2%</div><div class="kpi-lbl">Gol/Gol (BTTS)</div></div>
-                <div class="kpi-box"><div class="kpi-num" id="kpi-cs">48</div><div class="kpi-lbl">Clean Sheet Totali</div></div>
+                <div class="kpi-box"><div class="kpi-num" id="kpi-pg">110</div><div class="kpi-lbl">Partite giocate</div></div>
+                <div class="kpi-box"><div class="kpi-num kpi-amber" id="kpi-gol">342</div><div class="kpi-lbl" id="kpi-gol-lbl">Gol totali (3.11 / gara)</div></div>
+                <div class="kpi-box"><div class="kpi-num kpi-green" id="kpi-over">60.0%</div><div class="kpi-lbl">Partite Over 2.5</div></div>
+                <div class="kpi-box"><div class="kpi-num kpi-blue" id="kpi-btts">58.2%</div><div class="kpi-lbl">Gol/Gol (BTTS)</div></div>
+                <div class="kpi-box"><div class="kpi-num" id="kpi-cs">48</div><div class="kpi-lbl">Clean sheet totali</div></div>
             </div>
 
             <div class="stats-filter-bar">
                 <div class="pill-group">
-                    <button class="stat-pill active" onclick="setTeamStatsCat('generale', this)">Generale & Rating</button>
-                    <button class="stat-pill" onclick="setTeamStatsCat('attacco', this)">Attacco, Tiri & xG</button>
-                    <button class="stat-pill" onclick="setTeamStatsCat('possesso', this)">Possesso, Passaggi & Ritmo</button>
-                    <button class="stat-pill" onclick="setTeamStatsCat('difesa', this)">Difesa, Falli & Disciplina</button>
+                    <button class="stat-pill active" onclick="setTeamStatsCat('generale', this)">Generale e rating</button>
+                    <button class="stat-pill" onclick="setTeamStatsCat('attacco', this)">Attacco, tiri e xG</button>
+                    <button class="stat-pill" onclick="setTeamStatsCat('possesso', this)">Possesso e ritmo</button>
+                    <button class="stat-pill" onclick="setTeamStatsCat('difesa', this)">Difesa e disciplina</button>
                 </div>
                 <input type="text" class="stats-search-input" id="team-stats-search" placeholder="Cerca squadra o mister..." oninput="renderTeamStatsTable()">
             </div>
@@ -319,8 +509,8 @@
             <div class="table-card">
                 <div class="table-header-bar">
                     <div>
-                        <strong style="font-size:1.05rem;" id="team-stats-title">Statistiche Squadre Serie A 2026/2027 (Auto-Sync Live + Baseline Opta)</strong>
-                        <div style="font-size:0.74rem; color:var(--text-muted);" id="team-stats-sub">Clicca sulle colonne per ordinare • Punti, Gol, Tiri, Possesso, Corner, Falli, Cartellini e Clean Sheet si aggiornano in automatico</div>
+                        <strong class="table-title" id="team-stats-title">Statistiche squadre Serie A 2026/2027</strong>
+                        <div class="table-sub" id="team-stats-sub">Clicca sulle colonne per ordinare · Punti, gol, tiri, possesso, corner, falli, cartellini e clean sheet si aggiornano in automatico</div>
                     </div>
                 </div>
                 <div class="table-responsive">
@@ -331,39 +521,51 @@
 
         <div id="statistiche" class="tab-content">
             <div class="leaders-grid">
-                <div class="table-card" style="margin-bottom:0;">
-                    <div class="table-header-bar"><strong>⚽ Classifica Marcatori 26/27</strong><span style="font-size:0.72rem; color:var(--accent-green);" id="scorers-sync-tag">Auto-Sync</span></div>
+                <div class="table-card">
+                    <div class="table-header-bar">
+                        <div class="table-heading">
+                            <svg class="icon" aria-hidden="true"><use href="#i-award"></use></svg>
+                            <strong class="table-title">Classifica marcatori 26/27</strong>
+                        </div>
+                        <span class="sync-tag" id="scorers-sync-tag">Auto-sync</span>
+                    </div>
                     <div class="table-responsive">
-                        <table class="pro-table"><thead><tr><th>#</th><th>Giocatore</th><th>Squadra</th><th>Gol</th></tr></thead><tbody id="scorers-body"></tbody></table>
+                        <table class="pro-table"><thead><tr><th>#</th><th>Giocatore</th><th>Squadra</th><th class="num">Gol</th></tr></thead><tbody id="scorers-body"></tbody></table>
                     </div>
                 </div>
-                <div class="table-card" style="margin-bottom:0;">
-                    <div class="table-header-bar"><strong>🎯 Classifica Assist Man 26/27</strong><span style="font-size:0.72rem; color:var(--accent-green);" id="assists-sync-tag">Auto-Sync</span></div>
+                <div class="table-card">
+                    <div class="table-header-bar">
+                        <div class="table-heading">
+                            <svg class="icon" aria-hidden="true"><use href="#i-crosshair"></use></svg>
+                            <strong class="table-title">Classifica assist man 26/27</strong>
+                        </div>
+                        <span class="sync-tag" id="assists-sync-tag">Auto-sync</span>
+                    </div>
                     <div class="table-responsive">
-                        <table class="pro-table"><thead><tr><th>#</th><th>Giocatore</th><th>Squadra</th><th>Assist</th></tr></thead><tbody id="assists-body"></tbody></table>
+                        <table class="pro-table"><thead><tr><th>#</th><th>Giocatore</th><th>Squadra</th><th class="num">Assist</th></tr></thead><tbody id="assists-body"></tbody></table>
                     </div>
                 </div>
             </div>
 
-            <div class="stats-filter-bar" style="margin-top:20px;">
+            <div class="stats-filter-bar player-filter-bar">
                 <div class="pill-group" id="player-stats-cats">
-                    <button class="stat-pill active" onclick="setPlayerStatCat('goals', this)">⚽ Goal</button>
-                    <button class="stat-pill" onclick="setPlayerStatCat('assists', this)">🎯 Assist</button>
-                    <button class="stat-pill" onclick="setPlayerStatCat('ga', this)">⚡ Gol + Assist</button>
-                    <button class="stat-pill" onclick="setPlayerStatCat('shotsTotal', this)">💥 Tiri Totali</button>
-                    <button class="stat-pill" onclick="setPlayerStatCat('shotsOnTarget', this)">🥅 Tiri in Porta</button>
-                    <button class="stat-pill" onclick="setPlayerStatCat('keyPasses', this)">🔑 Key Passes</button>
-                    <button class="stat-pill" onclick="setPlayerStatCat('passesTotal', this)">📐 Passaggi</button>
-                    <button class="stat-pill" onclick="setPlayerStatCat('dribbles', this)">💨 Dribbling</button>
-                    <button class="stat-pill" onclick="setPlayerStatCat('duels', this)">🛡️ Duelli & Contrasti</button>
-                    <button class="stat-pill" onclick="setPlayerStatCat('yellows', this)">🟨 Gialli & Falli</button>
-                    <button class="stat-pill" onclick="setPlayerStatCat('reds', this)">🟥 Rossi</button>
-                    <button class="stat-pill" onclick="setPlayerStatCat('minutes', this)">⏱️ Minuti</button>
-                    <button class="stat-pill" onclick="setPlayerStatCat('goalkeepers', this)">🧤 Portieri</button>
-                    <button class="stat-pill" onclick="setPlayerStatCat('ratings', this)">⭐ Rating Medio</button>
+                    <button class="stat-pill active" onclick="setPlayerStatCat('goals', this)">Goal</button>
+                    <button class="stat-pill" onclick="setPlayerStatCat('assists', this)">Assist</button>
+                    <button class="stat-pill" onclick="setPlayerStatCat('ga', this)">Gol + assist</button>
+                    <button class="stat-pill" onclick="setPlayerStatCat('shotsTotal', this)">Tiri totali</button>
+                    <button class="stat-pill" onclick="setPlayerStatCat('shotsOnTarget', this)">Tiri in porta</button>
+                    <button class="stat-pill" onclick="setPlayerStatCat('keyPasses', this)">Key passes</button>
+                    <button class="stat-pill" onclick="setPlayerStatCat('passesTotal', this)">Passaggi</button>
+                    <button class="stat-pill" onclick="setPlayerStatCat('dribbles', this)">Dribbling</button>
+                    <button class="stat-pill" onclick="setPlayerStatCat('duels', this)">Duelli e contrasti</button>
+                    <button class="stat-pill" onclick="setPlayerStatCat('yellows', this)">Gialli e falli</button>
+                    <button class="stat-pill" onclick="setPlayerStatCat('reds', this)">Rossi</button>
+                    <button class="stat-pill" onclick="setPlayerStatCat('minutes', this)">Minuti</button>
+                    <button class="stat-pill" onclick="setPlayerStatCat('goalkeepers', this)">Portieri</button>
+                    <button class="stat-pill" onclick="setPlayerStatCat('ratings', this)">Rating medio</button>
                 </div>
-                <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                    <select class="stats-select" id="player-team-filter" onchange="renderPlayerStatsTable()"><option value="all">Tutte le Squadre (20)</option></select>
+                <div class="filter-controls">
+                    <select class="stats-select" id="player-team-filter" onchange="renderPlayerStatsTable()"><option value="all">Tutte le squadre (20)</option></select>
                     <input type="text" class="stats-search-input" id="player-search-input" placeholder="Cerca giocatore..." oninput="renderPlayerStatsTable()">
                 </div>
             </div>
@@ -371,8 +573,8 @@
             <div class="table-card">
                 <div class="table-header-bar">
                     <div>
-                        <strong style="font-size:1.05rem;" id="player-stats-title">📊 Statistiche Giocatori Serie A 2026/2027 — Goal</strong>
-                        <div style="font-size:0.74rem; color:var(--text-muted);" id="player-stats-sub">Auto-sync rose Serie A + baseline Opta</div>
+                        <strong class="table-title" id="player-stats-title">Statistiche giocatori Serie A 2026/2027 — Goal</strong>
+                        <div class="table-sub" id="player-stats-sub">Auto-sync rose Serie A + baseline Opta</div>
                     </div>
                 </div>
                 <div class="table-responsive">
@@ -380,6 +582,94 @@
                 </div>
             </div>
         </div>
+
+        <div id="mercato" class="tab-content">
+            <div class="market-page">
+                <div class="market-page-header">
+                    <div class="market-heading">
+                        <div class="market-kicker">Calciomercato · fonti Tier-1</div>
+                        <h2 class="market-page-title" id="market-title">Mercato 2026/27</h2>
+                        <p class="market-page-sub">Schedario verificato e live feed automatico. Ogni voce dello schedario cita una fonte Tier-1 e un link reale; nessun nome, club o percentuale viene generato dal sistema.</p>
+                        <div class="market-scope-line">
+                            <span class="market-scope-chip" id="market-scope">Tutte le leghe</span>
+                            <span>Scala probabilità: 85–99 accordo vicino · 65–80 trattativa avanzata · 40–60 colloqui · 15–35 sondaggio</span>
+                        </div>
+                    </div>
+                    <div class="market-live-box">
+                        <div class="market-live-status">
+                            <span class="market-live-dot" id="market-live-dot" aria-hidden="true"></span>
+                            <div>
+                                <div class="market-live-label" id="market-feed-status">Live feed in attesa</div>
+                                <div class="market-live-updated" id="market-feed-updated">Aggiornamento automatico ogni 5 minuti</div>
+                            </div>
+                        </div>
+                        <button type="button" class="mini-tool-btn market-refresh-btn" onclick="refreshMarketFeed(true)">
+                            <svg class="icon" aria-hidden="true"><use href="#i-refresh"></use></svg><span>Aggiorna live</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="market-toolbar">
+                    <div class="pill-group market-direction-bar" id="market-direction-bar" aria-label="Direzione trasferimento">
+                        <button type="button" class="stat-pill active" data-direction="all" onclick="setMarketDirection('all')">Tutte</button>
+                        <button type="button" class="stat-pill" data-direction="in" onclick="setMarketDirection('in')">Entrate</button>
+                        <button type="button" class="stat-pill" data-direction="out" onclick="setMarketDirection('out')">Uscite</button>
+                    </div>
+                    <div class="filter-controls market-filter-controls">
+                        <select class="stats-select" id="market-feed-league" onchange="setMarketLeagueFilter(this.value)" aria-label="Filtra per lega"></select>
+                        <select class="stats-select" id="market-feed-source" onchange="setMarketSourceFilter(this.value)" aria-label="Filtra per fonte"></select>
+                        <input type="text" class="stats-search-input market-query-input" id="market-query-input" placeholder="Cerca giocatore, club o fonte..." oninput="setMarketQuery(this.value)">
+                    </div>
+                </div>
+
+                <div class="market-layout">
+                    <section class="market-section market-section-deals" aria-labelledby="market-deals-title">
+                        <div class="market-section-head">
+                            <div>
+                                <h3 class="market-section-title" id="market-deals-title">Schedario trasferimenti</h3>
+                                <p class="market-section-sub">Solo trattative verificate da reporter o testate Tier-1. Le squadre senza riscontri restano vuote.</p>
+                            </div>
+                            <span class="sync-tag market-count"><span id="market-deal-count">0</span> <span id="market-deal-label">voci</span></span>
+                        </div>
+                        <div class="market-deals-list" id="market-deals-list"></div>
+                    </section>
+
+                    <section class="market-section market-section-feed" aria-labelledby="market-feed-title">
+                        <div class="market-section-head">
+                            <div>
+                                <h3 class="market-section-title" id="market-feed-title">Live feed mercato</h3>
+                                <p class="market-section-sub">RSS pubbliche di L'Équipe, RMC Sport, BBC Sport ed ESPN FC, filtrate per parole chiave di mercato.</p>
+                            </div>
+                            <span class="sync-tag market-count"><span id="market-feed-count">0</span> <span id="market-feed-label">aggiornamenti</span></span>
+                        </div>
+                        <div class="market-feed-list" id="market-feed-list"></div>
+                        <div class="market-feed-errors" id="market-feed-errors"></div>
+                    </section>
+                </div>
+
+                <section class="market-section market-sources-section" aria-labelledby="market-sources-title">
+                    <div class="market-section-head">
+                        <div>
+                            <h3 class="market-section-title" id="market-sources-title">Fonti Tier-1</h3>
+                            <p class="market-section-sub">Testate e reporter monitorati. Il live feed è contesto editoriale: non trasforma una notizia in una probabilità di trasferimento.</p>
+                        </div>
+                    </div>
+                    <div class="market-sources-grid">
+                        <div class="market-sources-list" id="market-sources-list"></div>
+                        <div class="market-reporters-block">
+                            <div class="market-source-label">Reporter Tier-1 monitorati</div>
+                            <div class="market-reporters-list" id="market-reporters-list"></div>
+                            <p class="market-sources-note">Lo schedario viene aggiornato solo dopo una verifica incrociata della notizia e del link alla fonte originale.</p>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </div>
+
+        <footer class="app-footer">
+            <span>Tactical Hub Pro · Football analysis desk</span>
+            <span>Dati ESPN · Baseline 2026/27 · Mercato Tier-1 · Uso analitico</span>
+        </footer>
     </div>
 
 

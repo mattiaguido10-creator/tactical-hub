@@ -9,6 +9,11 @@ import {
   inferFormation,
 } from '../js/mapper.js';
 import { SLOT_SPECS } from '../js/formations.js';
+import laliga from '../data/laliga.js';
+import bundesliga from '../data/bundesliga.js';
+import ligue1 from '../data/ligue_1.js';
+import serieA from '../data/serie_a.js';
+import premierLeague from '../data/premier_league.js';
 
 let passed = 0;
 const failures = [];
@@ -183,6 +188,55 @@ test('all supported formations map a matching XI without errors', () => {
     assert.equal(new Set(ordered.map(p => p.nome)).size, 11, `${formation}: unique players`);
     assert.equal(validateAssignment(ordered, formation), true, `${formation}: families respected`);
   }
+});
+
+test('Real Madrid 4-1-4-1 live XI converts to 4-3-3 with Mbappé through the middle', () => {
+  const team = laliga.teams.find(t => t.key === 'real_madrid');
+  const ordered = assignStartersToSlots(team.lastMatch.starters, team, '4-3-3');
+  assertShape(ordered, '4-3-3', '4-1-4-1');
+  assert.equal(ordered[9].nome, 'K. Mbappé');
+});
+
+test('Bayern 4-2-3-1 live XI converts to 4-3-3 keeping Kane as striker', () => {
+  const team = bundesliga.teams.find(t => t.key === 'bayern_munich');
+  const ordered = assignStartersToSlots(team.lastMatch.starters, team, '4-3-3');
+  assertShape(ordered, '4-3-3', '4-2-3-1');
+  assert.equal(ordered[9].nome, 'H. Kane');
+});
+
+test('PSG Ligue 1 4-3-3 live XI keeps Dembélé, Vitinha and Hakimi', () => {
+  const team = ligue1.teams.find(t => t.key === 'psg');
+  const ordered = assignStartersToSlots(team.lastMatch.starters, team, '4-3-3');
+  assertShape(ordered, '4-3-3', '4-3-3');
+  const names = ordered.map(p => p.nome).join(' ');
+  for (const expected of ['Safonov', 'Hakimi', 'Vitinha', 'Dembélé', 'Mayulu']) {
+    assert.ok(names.toLowerCase().includes(expected.toLowerCase()), `PSG: ${expected} missing`);
+  }
+});
+
+test('Lens Ligue 1 3-4-2-1 live XI maps cleanly with Risser in goal', () => {
+  const team = ligue1.teams.find(t => t.key === 'lens');
+  const ordered = assignStartersToSlots(team.lastMatch.starters, team, '3-4-2-1');
+  assertShape(ordered, '3-4-2-1', '3-4-2-1');
+  assert.ok(ordered[0].nome.toLowerCase().includes('risser'), 'Lens: Risser is not the mapped goalkeeper');
+});
+
+test('Villarreal and Deportivo live shapes 4-4-1-1 / 4-5-1 are supported', () => {
+  for (const key of ['villarreal', 'deportivo']) {
+    const team = laliga.teams.find(t => t.key === key);
+    const formation = team.lastMatch.matchFormation;
+    assert.ok(SLOT_SPECS[formation], `${key}: ${formation} missing from SLOT_SPECS`);
+    const ordered = assignStartersToSlots(team.lastMatch.starters, team, formation);
+    assertShape(ordered, formation, formation);
+  }
+});
+
+test('all five leagues expose unique team keys for cross-league refs', () => {
+  const keys = [];
+  for (const league of [serieA, premierLeague, laliga, bundesliga, ligue1]) {
+    for (const team of league.teams) keys.push(team.key);
+  }
+  assert.equal(new Set(keys).size, keys.length);
 });
 
 console.log(`\n${passed} passed, ${failures.length} failed\n`);

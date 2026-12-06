@@ -1,0 +1,956 @@
+/* ==========================================================================
+   Tactical Hub Pro — responsive + mobile preview
+   ========================================================================== */
+
+@media (max-width: 1450px) {
+    .header-top {
+        gap: 12px 24px;
+    }
+
+    .header-actions {
+        order: 2;
+        margin-left: auto;
+        padding-top: 0;
+    }
+
+    .header-meta {
+        order: 3;
+        width: 100%;
+        padding-top: 0;
+    }
+}
+
+@media (max-width: 1280px) {
+    .match-analysis-grid {
+        grid-template-columns: minmax(0, 1fr) 420px;
+    }
+}
+
+@media (max-width: 1200px) {
+    .container {
+        padding: 0 24px 48px;
+    }
+
+    .match-analysis-grid {
+        grid-template-columns: minmax(0, 1fr) 390px;
+    }
+
+    .header-top {
+        gap: 16px;
+    }
+
+    .brand-title {
+        font-size: 31px;
+    }
+
+    .coach-picker-wrapper {
+        width: 350px;
+    }
+
+    .league-picker-wrapper {
+        width: 320px;
+    }
+}
+
+@media (max-width: 1080px) {
+    .match-analysis-grid {
+        grid-template-columns: minmax(0, 1fr) 350px;
+    }
+
+    .radar-cards-grid {
+        gap: 16px;
+    }
+
+    .mini-tool-btn {
+        padding: 8px 10px;
+        font-size: 12.5px;
+    }
+
+    .phase-btn {
+        padding: 8px 11px;
+        font-size: 12.5px;
+    }
+}
+
+@media (max-width: 960px) {
+    .radar-cards-grid,
+    .dna-layout,
+    .leaders-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .dossier-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .overview-panel {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 16px;
+    }
+
+    .overview-badges-right {
+        width: 100%;
+        padding-top: 12px;
+        border-left: 0;
+        border-top: 1px solid var(--rule-strong);
+    }
+
+    .system-badge-large:first-child {
+        padding-left: 0;
+    }
+
+    .matchup-team-picker .stats-select {
+        min-width: 180px;
+    }
+}
+
+@media (max-width: 900px) {
+    .match-analysis-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .sidebar-right-col {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        align-items: start;
+    }
+
+    .scouting-panel {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 760px) {
+    body {
+        font-size: 14px;
+    }
+
+    .container {
+        width: 100%;
+        padding: 0 16px 40px;
+    }
+
+    header {
+        padding-top: 15px;
+    }
+
+    .header-top {
+        padding-bottom: 12px;
+        gap: 12px;
+    }
+
+    .brand-title {
+        font-size: 29px;
+        letter-spacing: -0.03em;
+    }
+
+    .brand-kicker {
+        font-size: 11.5px;
+        letter-spacing: 0.10em;
+    }
+
+    .header-meta {
+        order: 3;
+        width: 100%;
+        padding-top: 2px;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        justify-content: stretch;
+        gap: 6px;
+    }
+
+    .header-meta .league-badge {
+        display: inline-flex;
+        grid-column: 1;
+        grid-row: 1;
+        justify-self: start;
+        max-width: 100%;
+        overflow: hidden;
+    }
+
+    .header-meta .live-pill {
+        grid-column: 1 / -1;
+        grid-row: 2;
+    }
+
+    .header-meta .sync-now-btn {
+        grid-column: 2;
+        grid-row: 1;
+        justify-self: end;
+    }
+
+    .header-actions {
+        margin-left: auto;
+        padding-top: 2px;
+    }
+
+    .search-trigger kbd {
+        display: none;
+    }
+
+    .controls-toolbar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+        padding: 8px 0;
+    }
+
+    .league-picker-wrapper,
+    .coach-picker-wrapper {
+        width: 100%;
+        padding: 0;
+    }
+
+    .league-picker-menu,
+    .coach-picker-menu {
+        left: 0;
+        right: auto;
+        width: 100%;
+    }
+
+    .overview-panel {
+        padding: 22px 0 18px;
+    }
+
+    .team-crest {
+        width: 64px;
+        height: 64px;
+    }
+
+    .overview-left {
+        gap: 14px;
+    }
+
+    .overview-headings h1 {
+        font-size: 30px;
+    }
+
+    .overview-meta-bar {
+        gap: 8px;
+        font-size: 12px;
+    }
+
+    .meta-divider {
+        display: none;
+    }
+
+    .system-badge-large {
+        padding: 0 14px;
+        min-width: 0;
+        flex: 1;
+    }
+
+    .system-badge-large .val {
+        font-size: 22px;
+    }
+
+    .tactical-quick-strip {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .tqs-chip {
+        padding: 11px 12px;
+        border-bottom: 1px solid var(--rule);
+    }
+
+    .tqs-chip:nth-child(2n) {
+        border-right: 0;
+    }
+
+    .tqs-chip:nth-child(n + 3) {
+        border-bottom: 0;
+    }
+
+    .tqs-val {
+        font-size: 13.5px;
+    }
+
+    .sec-tab-btn {
+        padding: 9px 12px;
+        font-size: 13px;
+    }
+
+    .tab-content.active {
+        padding-top: 16px;
+    }
+
+    .pitch-toolbar {
+        align-items: stretch;
+        flex-direction: column;
+        gap: 9px;
+    }
+
+    .pitch-actions {
+        width: 100%;
+    }
+
+    .phase-seg {
+        flex: 1;
+    }
+
+    .phase-btn {
+        flex: 1;
+        text-align: center;
+    }
+
+    .mini-tool-btn {
+        flex: 0 1 auto;
+    }
+
+    .sidebar-right-col {
+        grid-template-columns: 1fr;
+    }
+
+    .scouting-panel {
+        grid-column: auto;
+    }
+
+    .setpieces-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .sp-col {
+        border-right: 0;
+        border-bottom: 1px solid var(--rule);
+    }
+
+    .sp-col:last-child {
+        border-bottom: 0;
+    }
+
+    .lbc-stats-row {
+        grid-template-columns: repeat(3, 1fr);
+    }
+
+    .lbc-stat {
+        border-bottom: 1px solid var(--rule);
+    }
+
+    .lbc-stat:nth-child(3n) {
+        border-right: 0;
+    }
+
+    .pitch-tactical-footer {
+        grid-template-columns: 1fr;
+    }
+
+    .ptf-box {
+        border-right: 0;
+        border-bottom: 1px solid var(--rule);
+    }
+
+    .ptf-box:last-child {
+        border-bottom: 0;
+    }
+
+    .news-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .news-item {
+        border-right: 0;
+    }
+
+    .matchup-toolbar {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .matchup-team-picker {
+        width: 100%;
+    }
+
+    .matchup-team-picker .stats-select {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .matchup-vs {
+        display: none;
+    }
+
+    .matchup-actions {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        width: 100%;
+        margin-left: 0;
+    }
+
+    .matchup-actions .mini-tool-btn {
+        justify-content: center;
+        min-width: 0;
+    }
+
+    .matchup-help,
+    .matchup-readout {
+        font-size: 13px;
+    }
+
+    .mr-hint {
+        margin-left: 0;
+        width: 100%;
+    }
+
+    .radar-section-header {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .radar-title {
+        font-size: 27px;
+    }
+
+    .radar-cards-grid {
+        gap: 14px;
+    }
+
+    .ds-coach-title {
+        font-size: 30px;
+    }
+
+    .coach-verdict-grid,
+    .tactical-phases-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .dossier-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .league-kpi-strip {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .kpi-box {
+        border-bottom: 1px solid var(--rule);
+    }
+
+    .kpi-box:nth-child(2n) {
+        border-right: 0;
+    }
+
+    .kpi-box:last-child {
+        grid-column: 1 / -1;
+        border-bottom: 0;
+    }
+
+    .kpi-num {
+        font-size: 24px;
+    }
+
+    .stats-filter-bar {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .filter-controls {
+        width: 100%;
+    }
+
+    .stats-search-input,
+    .stats-select {
+        flex: 1;
+        min-width: 0;
+        width: 100%;
+    }
+
+    .table-header-bar {
+        padding: 12px;
+    }
+
+    .table-title {
+        font-size: 20px;
+    }
+
+    .table-responsive {
+        max-height: 64vh;
+    }
+
+    .pro-table {
+        font-size: 13.5px;
+    }
+
+    .pro-table thead th {
+        padding: 9px 10px;
+        font-size: 11.5px;
+    }
+
+    .pro-table tbody td {
+        padding: 9px 10px;
+    }
+
+    .team-cell img {
+        width: 18px;
+        height: 18px;
+    }
+
+    .modal-action-row {
+        grid-template-columns: 1fr;
+    }
+
+    .entry-modal-card {
+        padding: 24px;
+    }
+
+    .entry-modal-card h2 {
+        font-size: 30px;
+    }
+
+    .search-overlay {
+        padding: 5vh 10px 10px;
+    }
+
+    .search-hint {
+        font-size: 11.5px;
+    }
+
+    .player-badge {
+        width: 34px;
+        height: 34px;
+        font-size: 13.5px;
+    }
+
+    .player-name-tag {
+        max-width: 112px;
+        font-size: 11.5px;
+        padding: 2px 6px;
+    }
+
+    .matchup-badge {
+        width: 32px;
+        height: 32px;
+        font-size: 12.5px;
+    }
+
+    .matchup-name {
+        max-width: 92px;
+        font-size: 11.5px;
+        padding: 2px 5px;
+    }
+
+    .app-footer {
+        font-size: 11.5px;
+    }
+}
+
+@media (max-width: 480px) {
+    .container {
+        padding: 0 13px 36px;
+    }
+
+    .brand-title {
+        font-size: 25px;
+    }
+
+    .brand-kicker {
+        font-size: 11.5px;
+    }
+
+    .matchup-actions .mini-tool-btn {
+        gap: 4px;
+        padding: 8px 5px;
+        font-size: 11.5px;
+    }
+
+    .search-trigger-label {
+        display: none;
+    }
+
+    .search-trigger {
+        padding: 8px 9px;
+    }
+
+    .device-toggle-btn,
+    .theme-toggle-btn {
+        padding: 8px 9px;
+    }
+
+    .header-meta {
+        gap: 6px;
+    }
+
+    .league-badge {
+        font-size: 11.5px;
+        padding: 4px 7px 4px 4px;
+    }
+
+    .live-pill {
+        font-size: 11.5px;
+        padding: 5px 7px;
+    }
+
+    .sync-now-btn {
+        font-size: 11.5px;
+        padding: 6px 8px;
+    }
+
+    .overview-headings h1 {
+        font-size: 28px;
+    }
+
+    .team-crest {
+        width: 56px;
+        height: 56px;
+    }
+
+    .system-badge-large {
+        padding: 0 10px;
+    }
+
+    .system-badge-large .val {
+        font-size: 20px;
+    }
+
+    .tqs-chip {
+        padding: 10px;
+    }
+
+    .tqs-val {
+        font-size: 13px;
+    }
+
+    .ds-banner {
+        padding: 12px;
+    }
+
+    .ds-body {
+        padding: 10px 11px 12px;
+    }
+
+    .ds-coach-title {
+        font-size: 27px;
+    }
+
+    .ds-style-pill,
+    .ds-dl-btn,
+    .ds-white-pill {
+        font-size: 11.5px;
+    }
+
+    .ds-footer-note {
+        font-size: 11.5px;
+    }
+
+    .league-picker-menu,
+    .coach-picker-menu {
+        max-height: 380px;
+    }
+
+    .search-panel {
+        border-left: 0;
+        border-right: 0;
+    }
+
+    .search-hint {
+        display: none;
+    }
+
+    .entry-modal-card {
+        padding: 20px;
+    }
+
+    .entry-modal-card h2 {
+        font-size: 27px;
+    }
+
+    .entry-modal-copy {
+        font-size: 14px;
+    }
+
+    .pro-table {
+        font-size: 13px;
+    }
+
+    .pro-table thead th {
+        font-size: 11.5px;
+        padding: 8px;
+    }
+
+    .pro-table tbody td {
+        padding: 8px;
+    }
+
+    .app-footer {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
+        font-size: 11.5px;
+    }
+
+    .player-badge {
+        width: 32px;
+        height: 32px;
+        font-size: 13px;
+    }
+
+    .player-name-tag {
+        max-width: 102px;
+        font-size: 11.5px;
+    }
+
+    .matchup-badge {
+        width: 30px;
+        height: 30px;
+        font-size: 12px;
+    }
+
+    .matchup-name {
+        max-width: 84px;
+        font-size: 11.5px;
+    }
+}
+
+/* --------------------------------------------------------------------------
+   Manual mobile preview (device toggle)
+   -------------------------------------------------------------------------- */
+
+body.mobile-mode {
+    padding: 0;
+}
+
+body.mobile-mode .container {
+    width: 100%;
+    max-width: 100%;
+    padding: 0 14px 40px;
+}
+
+body.mobile-mode .header-top {
+    gap: 12px;
+}
+
+body.mobile-mode .header-meta {
+    order: 3;
+    width: 100%;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px;
+}
+
+body.mobile-mode .header-meta .league-badge {
+    display: inline-flex;
+    grid-column: 1;
+    grid-row: 1;
+    justify-self: start;
+    max-width: 100%;
+    overflow: hidden;
+}
+
+body.mobile-mode .header-meta .live-pill {
+    grid-column: 1 / -1;
+    grid-row: 2;
+}
+
+body.mobile-mode .header-meta .sync-now-btn {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: end;
+}
+
+body.mobile-mode .header-actions {
+    margin-left: auto;
+}
+
+body.mobile-mode .controls-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    padding: 8px 0;
+}
+
+body.mobile-mode .league-picker-wrapper,
+body.mobile-mode .coach-picker-wrapper {
+    width: 100%;
+    padding: 0;
+}
+
+body.mobile-mode .league-picker-menu,
+body.mobile-mode .coach-picker-menu {
+    left: 0;
+    right: auto;
+    width: 100%;
+}
+
+body.mobile-mode .overview-panel {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+}
+
+body.mobile-mode .overview-badges-right {
+    width: 100%;
+    padding-top: 12px;
+    border-left: 0;
+    border-top: 1px solid var(--rule-strong);
+}
+
+body.mobile-mode .system-badge-large:first-child {
+    padding-left: 0;
+}
+
+body.mobile-mode .match-analysis-grid,
+body.mobile-mode .sidebar-right-col,
+body.mobile-mode .radar-cards-grid,
+body.mobile-mode .dna-layout,
+body.mobile-mode .leaders-grid {
+    grid-template-columns: 1fr;
+}
+
+body.mobile-mode .scouting-panel {
+    grid-column: auto;
+}
+
+body.mobile-mode .setpieces-grid {
+    grid-template-columns: 1fr;
+}
+
+body.mobile-mode .sp-col {
+    border-right: 0;
+    border-bottom: 1px solid var(--rule);
+}
+
+body.mobile-mode .sp-col:last-child {
+    border-bottom: 0;
+}
+
+body.mobile-mode .pitch-toolbar {
+    align-items: stretch;
+    flex-direction: column;
+}
+
+body.mobile-mode .matchup-toolbar {
+    align-items: stretch;
+    flex-direction: column;
+}
+
+body.mobile-mode .matchup-team-picker,
+body.mobile-mode .matchup-team-picker .stats-select {
+    width: 100%;
+    min-width: 0;
+}
+
+body.mobile-mode .matchup-vs {
+    display: none;
+}
+
+body.mobile-mode .matchup-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+    margin-left: 0;
+}
+
+body.mobile-mode .matchup-actions .mini-tool-btn {
+    justify-content: center;
+    min-width: 0;
+}
+
+body.mobile-mode .player-badge {
+    width: 34px;
+    height: 34px;
+    font-size: 13.5px;
+    border-width: 2px;
+}
+
+body.mobile-mode .player-name-tag {
+    max-width: 112px;
+    font-size: 11.5px;
+    padding: 2px 6px;
+}
+
+body.mobile-mode .matchup-badge {
+    width: 32px;
+    height: 32px;
+    font-size: 12.5px;
+    border-width: 2px;
+}
+
+body.mobile-mode .matchup-name {
+    max-width: 92px;
+    font-size: 11.5px;
+    padding: 2px 5px;
+}
+
+body.mobile-mode .news-grid,
+body.mobile-mode .pitch-tactical-footer {
+    grid-template-columns: 1fr;
+}
+
+body.mobile-mode .news-item {
+    border-right: 0;
+}
+
+body.mobile-mode .ptf-box {
+    border-right: 0;
+    border-bottom: 1px solid var(--rule);
+}
+
+body.mobile-mode .ptf-box:last-child {
+    border-bottom: 0;
+}
+
+body.mobile-mode .lbc-stats-row {
+    grid-template-columns: repeat(3, 1fr);
+}
+
+body.mobile-mode .lbc-stat {
+    border-bottom: 1px solid var(--rule);
+}
+
+body.mobile-mode .lbc-stat:nth-child(3n) {
+    border-right: 0;
+}
+
+body.mobile-mode .league-kpi-strip {
+    grid-template-columns: 1fr 1fr;
+}
+
+body.mobile-mode .kpi-box {
+    border-bottom: 1px solid var(--rule);
+}
+
+body.mobile-mode .kpi-box:nth-child(2n) {
+    border-right: 0;
+}
+
+body.mobile-mode .kpi-box:last-child {
+    grid-column: 1 / -1;
+    border-bottom: 0;
+}
+
+body.mobile-mode .dossier-grid {
+    grid-template-columns: 1fr;
+}
+
+body.mobile-mode .coach-verdict-grid,
+body.mobile-mode .tactical-phases-grid {
+    grid-template-columns: 1fr;
+}
+
+body.mobile-mode .tactical-quick-strip {
+    grid-template-columns: 1fr 1fr;
+}
+
+body.mobile-mode .tqs-chip {
+    border-bottom: 1px solid var(--rule);
+}
+
+body.mobile-mode .tqs-chip:nth-child(2n) {
+    border-right: 0;
+}
+
+body.mobile-mode .tqs-chip:nth-child(n + 3) {
+    border-bottom: 0;
+}
+
+body.mobile-mode .table-responsive {
+    max-height: 64vh;
+}
+
+@media (max-width: 360px) {
+    .matchup-actions,
+    body.mobile-mode .matchup-actions {
+        grid-template-columns: 1fr;
+    }
+}

@@ -1,6 +1,6 @@
 // Standings, team stats, player leaderboards and KPI strip.
 
-import { state, logoFor, findLeagueForTeam, requestOpenTeam, safeLSGet, storageKey, leagueLabel } from './core.js';
+import { state, logoFor, findLeagueForTeam, requestOpenTeam, safeLSGet, storageKey, leagueLabel, escapeHtml } from './core.js';
 
 const TEAM_STATS_COLS = {
   generale: [
@@ -53,16 +53,23 @@ function zoneClass(pos, total) {
   return '';
 }
 
+function rankBadge(index) {
+  const rank = index + 1;
+  const medal = rank <= 3 ? ` rank-${rank}` : '';
+  return `<span class="rank-badge${medal}">${rank}</span>`;
+}
+
 export function renderStandings() {
   const body = document.getElementById('standings-body');
   if (!body) return;
   const total = state.standings.length;
   body.innerHTML = state.standings.map(row => {
     const z = zoneClass(row.pos, total);
+    const medal = row.pos <= 3 ? ` pos-${['gold', 'silver', 'bronze'][row.pos - 1]}` : '';
     const dr = row.gf - row.gs;
     const logo = logoFor(row.key);
     const name = state.database[row.key]?.team || row.name;
-    return `<tr onclick="vaiASquadra('${row.key}')"><td><span class="pos-badge ${z}">${row.pos}</span></td><td><div class="team-cell"><img src="${logo}" alt="" onerror="this.style.visibility='hidden'"><span>${name}</span></div></td><td class="pts-cell">${row.pt}</td><td>${row.g}</td><td>${row.v}</td><td>${row.n}</td><td>${row.p}</td><td>${row.gf}</td><td>${row.gs}</td><td style="color:${dr >= 0 ? 'var(--accent-green)' : 'var(--accent-red)'}">${dr > 0 ? '+' + dr : dr}</td></tr>`;
+    return `<tr onclick="vaiASquadra('${row.key}')"><td class="num"><span class="pos-badge ${z}${medal}">${row.pos}</span></td><td><div class="team-cell"><img src="${logo}" alt="" onerror="this.style.visibility='hidden'"><span>${name}</span></div></td><td class="num pts-cell">${row.pt}</td><td class="num">${row.g}</td><td class="num"><span class="wdl wdl-w">${row.v}</span></td><td class="num"><span class="wdl wdl-d">${row.n}</span></td><td class="num"><span class="wdl wdl-l">${row.p}</span></td><td class="num">${row.gf}</td><td class="num">${row.gs}</td><td class="num ${dr >= 0 ? 'delta-positive' : 'delta-negative'}">${dr > 0 ? '+' + dr : dr}</td></tr>`;
   }).join('');
   const title = document.getElementById('standings-title');
   if (title) title.innerText = `Classifica ${leagueLabel()}`;
@@ -79,14 +86,14 @@ export function renderLeaders() {
   if (scorersBody) {
     scorersBody.innerHTML = state.topScorers.map((s, i) => {
       const club = state.database[s[1]]?.team || s[1];
-      return `<tr><td style="font-weight:800;color:var(--text-muted);">${i + 1}</td><td style="font-weight:700;color:#fff;">${s[0]}</td><td><div class="team-cell"><img src="${logoFor(s[1])}" alt=""><span style="font-weight:500;">${club}</span></div></td><td class="pts-cell" style="color:var(--accent-amber);">${s[2]} ${s[3] > 0 ? `<small style="color:var(--text-muted);font-weight:500;">(${s[3]} rig)</small>` : ''}</td></tr>`;
+      return `<tr><td class="num">${rankBadge(i)}</td><td class="cell-strong">${s[0]}</td><td><div class="team-cell"><img src="${logoFor(s[1])}" alt=""><span>${club}</span></div></td><td class="num pts-cell accent-amber">${s[2]} ${s[3] > 0 ? `<small class="cell-note">(${s[3]} rig)</small>` : ''}</td></tr>`;
     }).join('');
   }
   if (assistsBody) {
     assistsBody.innerHTML = state.topAssists.map((a, i) => {
       const club = state.database[a[1]]?.team || a[1];
       const extra = typeof a[3] === 'number' && a[3] > 11 ? 'KP' : 'PG';
-      return `<tr><td style="font-weight:800;color:var(--text-muted);">${i + 1}</td><td style="font-weight:700;color:#fff;">${a[0]}</td><td><div class="team-cell"><img src="${logoFor(a[1])}" alt=""><span style="font-weight:500;">${club}</span></div></td><td class="pts-cell" style="color:var(--accent-blue);">${a[2]} <small style="color:var(--text-muted);font-weight:500;">(${a[3]} ${extra})</small></td></tr>`;
+      return `<tr><td class="num">${rankBadge(i)}</td><td class="cell-strong">${a[0]}</td><td><div class="team-cell"><img src="${logoFor(a[1])}" alt=""><span>${club}</span></div></td><td class="num pts-cell accent-blue">${a[2]} <small class="cell-note">(${a[3]} ${extra})</small></td></tr>`;
     }).join('');
   }
 }
@@ -118,7 +125,11 @@ export function renderTeamStatsTable() {
   if (!thead || !tbody) return;
   const cols = TEAM_STATS_COLS[state.currentTeamStatsCat] || TEAM_STATS_COLS.generale;
   const q = (document.getElementById('team-stats-search')?.value || '').toLowerCase().trim();
-  thead.innerHTML = `<tr>${cols.map(c => `<th class="sortable ${state.teamSortCol === c.k ? 'sorted-col' : ''}" onclick="sortTeamStats('${c.k}',${!!c.asc})">${c.lbl} ${state.teamSortCol === c.k ? (state.teamSortAsc ? '▲' : '▼') : ''}</th>`).join('')}</tr>`;
+  const numeric = c => !['pos', 'name', 'coach'].includes(c.k);
+  thead.innerHTML = `<tr>${cols.map(c => {
+    const sorted = state.teamSortCol === c.k;
+    return `<th class="sortable ${numeric(c) ? 'num' : ''} ${sorted ? 'sorted-col' : ''}" data-sort="${sorted ? (state.teamSortAsc ? 'asc' : 'desc') : ''}" onclick="sortTeamStats('${c.k}',${!!c.asc})">${c.lbl}</th>`;
+  }).join('')}</tr>`;
   const rows = state.teamStats.filter(t => !q || t.name.toLowerCase().includes(q) || String(t.coach || '').toLowerCase().includes(q));
   rows.sort((a, b) => {
     const va = getTeamComputedVal(a, state.teamSortCol);
@@ -127,19 +138,19 @@ export function renderTeamStatsTable() {
     return state.teamSortAsc ? va - vb : vb - va;
   });
   tbody.innerHTML = rows.map(t => `<tr onclick="vaiASquadra('${t.key}')">${cols.map(c => {
-    if (c.k === 'pos') return `<td style="font-weight:800;color:var(--text-muted);">${t.pos}</td>`;
+    if (c.k === 'pos') return `<td class="num pos-cell">${t.pos}</td>`;
     if (c.k === 'name') return `<td><div class="team-cell"><img src="${logoFor(t.key)}" alt=""><span>${t.name}</span></div></td>`;
-    if (c.k === 'coach') return `<td style="color:var(--text-secondary);">${t.coach}</td>`;
-    if (c.k === 'pt') return `<td class="pts-cell" style="color:var(--accent-club);">${t.pt}</td>`;
-    if (c.k === 'dr') return `<td style="font-weight:700;color:${t.dr >= 0 ? 'var(--accent-green)' : 'var(--accent-red)'}">${t.dr > 0 ? '+' + t.dr : t.dr}</td>`;
-    if (c.k === 'xgDiff') { const d = +(t.gf - t.xg).toFixed(1); return `<td style="font-weight:700;color:${d >= 0 ? 'var(--accent-green)' : 'var(--accent-red)'}">${d > 0 ? '+' + d : d}</td>`; }
-    if (c.k === 'shotAcc') return `<td>${t.shots > 0 ? ((t.sot / t.shots) * 100).toFixed(1) : 0}%</td>`;
-    if (c.k === 'poss') return `<td><div class="bar-inline"><span style="min-width:38px;font-weight:700;">${t.poss}%</span><div class="bar-inline-track"><div class="bar-inline-fill" style="width:${t.poss}%"></div></div></div></td>`;
-    if (c.k === 'rat') return `<td class="pts-cell" style="color:var(--accent-amber);">${Number(t.rat).toFixed(2)}</td>`;
-    if (c.k === 'red' && t.red > 0) return `<td style="color:var(--accent-red);font-weight:800;">${t.red}</td>`;
-    if (c.k === 'yel') return `<td style="color:var(--accent-amber);font-weight:700;">${t.yel}</td>`;
-    if (c.k === 'cs') return `<td style="color:var(--accent-green);font-weight:800;">${t.cs}</td>`;
-    return `<td>${t[c.k]}${c.k === 'passAcc' || c.k === 'crossPct' ? '%' : ''}</td>`;
+    if (c.k === 'coach') return `<td class="cell-muted">${t.coach}</td>`;
+    if (c.k === 'pt') return `<td class="num pts-cell accent-club">${t.pt}</td>`;
+    if (c.k === 'dr') return `<td class="num ${t.dr >= 0 ? 'delta-positive' : 'delta-negative'}">${t.dr > 0 ? '+' + t.dr : t.dr}</td>`;
+    if (c.k === 'xgDiff') { const d = +(t.gf - t.xg).toFixed(1); return `<td class="num ${d >= 0 ? 'delta-positive' : 'delta-negative'}">${d > 0 ? '+' + d : d}</td>`; }
+    if (c.k === 'shotAcc') return `<td class="num">${t.shots > 0 ? ((t.sot / t.shots) * 100).toFixed(1) : 0}%</td>`;
+    if (c.k === 'poss') return `<td class="num"><div class="bar-inline"><span>${t.poss}%</span><div class="bar-inline-track"><div class="bar-inline-fill" style="width:${t.poss}%"></div></div></div></td>`;
+    if (c.k === 'rat') return `<td class="num pts-cell accent-amber">${Number(t.rat).toFixed(2)}</td>`;
+    if (c.k === 'red' && t.red > 0) return `<td class="num accent-red strong">${t.red}</td>`;
+    if (c.k === 'yel') return `<td class="num accent-amber strong">${t.yel}</td>`;
+    if (c.k === 'cs') return `<td class="num accent-green strong">${t.cs}</td>`;
+    return `<td class="num">${t[c.k]}${c.k === 'passAcc' || c.k === 'crossPct' ? '%' : ''}</td>`;
   }).join('')}</tr>`).join('');
   const title = document.getElementById('team-stats-title');
   if (title) title.innerText = `Statistiche Squadre ${leagueLabel()} (Auto-Sync Live + Baseline Opta)`;
@@ -172,12 +183,12 @@ export function renderPlayerStatsTable() {
   const meta = PLAYER_CAT_META[state.currentPlayerCat] || PLAYER_CAT_META.goals;
   const tf = document.getElementById('player-team-filter')?.value || 'all';
   const q = (document.getElementById('player-search-input')?.value || '').toLowerCase().trim();
-  if (title) title.innerText = `📊 Statistiche Giocatori ${leagueLabel()} — ${meta.title}`;
+  if (title) title.innerText = `Statistiche giocatori ${leagueLabel()} — ${meta.title}`;
   if (sub) sub.innerText = meta.sub;
-  thead.innerHTML = `<tr>${meta.cols.map(c => `<th>${c}</th>`).join('')}</tr>`;
+  thead.innerHTML = `<tr>${meta.cols.map((c, i) => `<th class="${i >= 4 ? 'num' : ''}">${c}</th>`).join('')}</tr>`;
   const list = (state.playerStats[state.currentPlayerCat] || []).filter(r => (tf === 'all' || r[1] === tf) && (!q || r[0].toLowerCase().includes(q) || String(r[1]).toLowerCase().includes(q)));
   if (!list.length) {
-    tbody.innerHTML = `<tr><td colspan="${meta.cols.length}" style="text-align:center;color:var(--text-muted);padding:20px;">Nessun giocatore trovato.</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="${meta.cols.length}" class="empty-row">Nessun giocatore trovato.</td></tr>`;
     return;
   }
   tbody.innerHTML = list.map((r, i) => {
@@ -198,11 +209,11 @@ export function renderPlayerStatsTable() {
         (state.currentPlayerCat === 'minutes' && cIdx === 1) ||
         (state.currentPlayerCat === 'goalkeepers' && (cIdx === 0 || cIdx === 2)) ||
         (state.currentPlayerCat === 'ratings' && cIdx === 2);
-      if (state.currentPlayerCat === 'yellows' && cIdx === 0) return `<td class="pts-cell" style="color:var(--accent-amber);">${val}</td>`;
-      if ((state.currentPlayerCat === 'reds' && cIdx === 0) || (state.currentPlayerCat === 'yellows' && cIdx === 1 && val > 0)) return `<td class="pts-cell" style="color:var(--accent-red);">${val}</td>`;
-      return main ? `<td class="pts-cell" style="color:var(--accent-amber);">${val}</td>` : `<td>${val}</td>`;
+      if (state.currentPlayerCat === 'yellows' && cIdx === 0) return `<td class="num pts-cell accent-amber">${val}</td>`;
+      if ((state.currentPlayerCat === 'reds' && cIdx === 0) || (state.currentPlayerCat === 'yellows' && cIdx === 1 && val > 0)) return `<td class="num pts-cell accent-red">${val}</td>`;
+      return main ? `<td class="num pts-cell accent-amber">${val}</td>` : `<td class="num">${val}</td>`;
     }).join('');
-    return `<tr onclick="vaiASquadra('${ck}')"><td style="font-weight:800;color:var(--text-muted);">${i + 1}</td><td style="font-weight:700;color:#fff;">${r[0]}</td><td><div class="team-cell"><img src="${logoFor(ck)}" alt=""><span style="font-weight:500;">${clubName}</span></div></td><td><span style="font-size:0.7rem;font-weight:800;background:#1a2234;padding:2px 6px;border-radius:4px;color:var(--text-secondary);">${r[2]}</span></td>${rest}</tr>`;
+    return `<tr><td class="num">${rankBadge(i)}</td><td class="cell-strong"><button type="button" class="player-name-link" data-player="${escapeHtml(r[0])}" data-club="${escapeHtml(ck)}" data-league="${state.activeLeague}" onclick="openPlayerScoutingByName(this.dataset.player,this.dataset.club,this.dataset.league)">${escapeHtml(r[0])}</button></td><td><button type="button" class="team-cell team-cell-link" data-team="${escapeHtml(ck)}" onclick="vaiASquadra(this.dataset.team)"><img src="${logoFor(ck)}" alt=""><span>${escapeHtml(clubName)}</span></button></td><td><span class="role-tag">${escapeHtml(r[2])}</span></td>${rest}</tr>`;
   }).join('');
 }
 

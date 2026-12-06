@@ -26,7 +26,8 @@ export function svgToPngBlob(svgText, width, height) {
         canvas.width = Math.max(1, Math.round(width || img.naturalWidth || 1000));
         canvas.height = Math.max(1, Math.round(height || img.naturalHeight || 680));
         const ctx = canvas.getContext('2d');
-        ctx.fillStyle = '#102017';
+        const canvasFill = getComputedStyle(document.documentElement).getPropertyValue('--canvas').trim();
+        ctx.fillStyle = canvasFill || '#181c24';
         ctx.fillRect(0, 0, canvas.width, canvas.height);
         ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
         canvas.toBlob(png => {

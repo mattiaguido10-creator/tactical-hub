@@ -8,7 +8,8 @@
     "start": "node server/server.js",
     "test": "node tests/mapper.test.js && node tests/live_xi.test.js",
     "test:mapper": "node tests/mapper.test.js",
-    "test:live": "node tests/live_xi.test.js"
+    "test:live": "node tests/live_xi.test.js",
+    "verify:logos": "node scripts/verify-logos.js"
   },
   "engines": {
     "node": ">=18"

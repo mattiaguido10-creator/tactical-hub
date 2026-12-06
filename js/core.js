@@ -1,9 +1,9 @@
 // Shared runtime state and small helpers for Tactical Hub Pro.
 // Every league keeps its own database, standings, stats and localStorage keys.
 
-import { LEAGUES, LEAGUE_ORDER } from '../data/index.js';
+import { LEAGUES, LEAGUE_ORDER, LEAGUE_LOGOS } from '../data/index.js';
 
-export { LEAGUES, LEAGUE_ORDER };
+export { LEAGUES, LEAGUE_ORDER, LEAGUE_LOGOS };
 
 export const state = {
   activeLeague: 'serie_a',
@@ -31,6 +31,14 @@ export const state = {
   serverOnline: false,
   searchIndex: [],
   matchup: null,
+  coachCompareKey: null,
+  marketFeed: null,
+  marketFeedAt: 0,
+  marketFeedStatus: 'idle',
+  marketFilterDirection: 'all',
+  marketFilterLeague: 'all',
+  marketFilterSource: 'all',
+  marketQuery: '',
 };
 
 const runtime = {};

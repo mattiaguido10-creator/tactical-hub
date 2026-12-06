@@ -4,6 +4,7 @@ import { state, normStr, persistUi } from './core.js';
 import { FORMATIONS, SLOT_SPECS } from './formations.js';
 import { assignStartersToSlots } from './mapper.js';
 import { downloadSVG, downloadPNG } from './export.js';
+import { themePalette } from './theme.js';
 
 const PITCH_W = 1000;
 const PITCH_H = 680;
@@ -93,12 +94,14 @@ export function renderCampo(team, liveStarters = null, liveMod = null) {
   const playersLayer = document.getElementById('players-layer');
   const arrowsLayer = document.getElementById('arrows-layer');
   if (!playersLayer || !arrowsLayer) return;
+  const pitchEl = document.getElementById('pitch');
+  if (pitchEl) pitchEl.dataset.phase = state.currentPitchPhase || 'base';
 
   const { displayXI, activeMod } = buildDisplayXI(team, liveStarters, liveMod);
   const coords = FORMATIONS[activeMod] || FORMATIONS['4-3-3'];
   const color = team.color || '#38bdf8';
 
-  arrowsLayer.innerHTML = `<defs><marker id="arrowhead" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 2 L 7 5 L 0 8 z" fill="#ffffff" /></marker></defs>`;
+  arrowsLayer.innerHTML = `<defs><marker id="arrowhead" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path class="tactical-arrow-head" d="M 0 2 L 7 5 L 0 8 z" fill="var(--pitch-arrow-active)" /></marker></defs>`;
 
   let html = '';
   displayXI.forEach((p, idx) => {
@@ -143,7 +146,7 @@ export function focusGiocatore(id) {
   setText('hud-movement', p.mov);
   const meta = document.getElementById('hud-extra-meta');
   if (meta) {
-    meta.innerHTML = `${p.piede ? `<span class="hud-mini-pill">Piede: ${p.piede}</span>` : ''}${p.stat ? `<span class="hud-mini-pill" style="color:var(--accent-green);border-color:rgba(16,185,129,0.3);">${p.stat}</span>` : ''}`;
+    meta.innerHTML = `${p.piede ? `<span class="hud-mini-pill">Piede: ${p.piede}</span>` : ''}${p.stat ? `<span class="hud-mini-pill hud-mini-pill-success">${p.stat}</span>` : ''}`;
   }
   const titEl = document.getElementById('hud-tit');
   if (titEl) {
@@ -167,7 +170,7 @@ export function renderBallottaggi(team) {
   const container = document.getElementById('ballottaggi-list');
   if (!container) return;
   if (!team?.ball || !team.ball.length) {
-    container.innerHTML = '<div style="font-size:0.8rem;color:var(--text-muted);">Nessun ballottaggio aperto.</div>';
+    container.innerHTML = '<div class="panel-empty">Nessun ballottaggio aperto.</div>';
     return;
   }
   container.innerHTML = team.ball.map((b, bIdx) => {
@@ -227,6 +230,7 @@ export function toggleLiveLineup() {
 
 export function setPitchPhase(phase) {
   state.currentPitchPhase = phase;
+  document.getElementById('pitch')?.setAttribute('data-phase', phase);
   document.getElementById('phase-base')?.classList.toggle('active', phase === 'base');
   document.getElementById('phase-possesso')?.classList.toggle('active', phase === 'possesso');
   document.getElementById('phase-difesa')?.classList.toggle('active', phase === 'difesa');
@@ -249,9 +253,9 @@ export function applyLastMatchUI(teamKey, matchData) {
   const liveFormLabel = matchData.matchFormation ? ` (${matchData.matchFormation})` : '';
   if (infoEl) {
     if (matchData.source === 'baseline' || !matchData.title) {
-      infoEl.innerHTML = `<span>📋</span> <span><strong>XI Verificato 26/27</strong> (${team.mod})</span>`;
+      infoEl.innerHTML = `<svg class="icon" aria-hidden="true"><use href="#i-clipboard"></use></svg><span><strong>XI verificato 26/27</strong> (${team.mod})</span>`;
     } else {
-      infoEl.innerHTML = `<span>⚽</span> <span>Ultima gara (<strong>${matchData.date || ''}</strong>): <strong>${matchData.title}</strong> ${hasStarters && state.useLiveXI ? `• <span style="color:var(--accent-green);">XI Live${liveFormLabel}</span>` : '• <span style="color:var(--accent-amber);">XI Probabile</span>'}</span> ${matchData.nextTag ? `<span class="next-match-tag">${matchData.nextTag}</span>` : ''}`;
+      infoEl.innerHTML = `<svg class="icon" aria-hidden="true"><use href="#i-ball"></use></svg><span>Ultima gara <span class="status-date">${matchData.date || ''}</span>: <strong>${matchData.title}</strong> ${hasStarters && state.useLiveXI ? `<span class="xi-status live">XI live${liveFormLabel}</span>` : '<span class="xi-status probable">XI probabile</span>'}</span> ${matchData.nextTag ? `<span class="next-match-tag">${matchData.nextTag}</span>` : ''}`;
     }
   }
   document.getElementById('btn-live-xi')?.classList.toggle('active', state.useLiveXI && hasStarters);
@@ -263,8 +267,8 @@ export function applyLastMatchUI(teamKey, matchData) {
     if (b && b.shots !== null && b.shots !== undefined) {
       boxEl.innerHTML = `
         <div class="lbc-head">
-          <div class="lbc-title">📊 Statistiche Reali Ultima Gara (${matchData.title || ''})</div>
-          ${b.goalsTxt ? `<div class="lbc-events">⚽ ${b.goalsTxt}</div>` : ''}
+          <div class="lbc-title"><svg class="icon" aria-hidden="true"><use href="#i-chart"></use></svg>Statistiche reali ultima gara (${matchData.title || ''})</div>
+          ${b.goalsTxt ? `<div class="lbc-events">${b.goalsTxt}</div>` : ''}
         </div>
         <div class="lbc-stats-row">
           <div class="lbc-stat"><div class="lbc-stat-val">${b.poss !== null && b.poss !== undefined ? b.poss + '%' : '-'}</div><div class="lbc-stat-lbl">Possesso</div></div>
@@ -283,32 +287,33 @@ export function applyLastMatchUI(teamKey, matchData) {
   else renderCampo(team, null, null);
 }
 
-function pitchLinesSVG() {
+function pitchLinesSVG(palette) {
+  const line = palette.pitchLines;
   return `
-    <rect x="40" y="30" width="920" height="620" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="1.6" />
-    <line x1="500" y1="30" x2="500" y2="650" stroke="rgba(255,255,255,0.28)" stroke-width="1.6" />
-    <circle cx="500" cy="340" r="85" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="1.6" />
-    <circle cx="500" cy="340" r="3" fill="rgba(255,255,255,0.28)" />
-    <rect x="40" y="165" width="165" height="350" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="1.6" />
-    <rect x="40" y="255" width="60" height="170" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="1.6" />
-    <circle cx="155" cy="340" r="3" fill="rgba(255,255,255,0.28)" />
-    <path d="M 205 285 A 85 85 0 0 1 205 395" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="1.6" />
-    <rect x="795" y="165" width="165" height="350" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="1.6" />
-    <rect x="900" y="255" width="60" height="170" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="1.6" />
-    <circle cx="845" cy="340" r="3" fill="rgba(255,255,255,0.28)" />
-    <path d="M 795 285 A 85 85 0 0 0 795 395" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="1.6" />`;
+    <rect x="40" y="30" width="920" height="620" fill="none" stroke="${line}" stroke-width="1.6" />
+    <line x1="500" y1="30" x2="500" y2="650" stroke="${line}" stroke-width="1.6" />
+    <circle cx="500" cy="340" r="85" fill="none" stroke="${line}" stroke-width="1.6" />
+    <circle cx="500" cy="340" r="3" fill="${line}" />
+    <rect x="40" y="165" width="165" height="350" fill="none" stroke="${line}" stroke-width="1.6" />
+    <rect x="40" y="255" width="60" height="170" fill="none" stroke="${line}" stroke-width="1.6" />
+    <circle cx="155" cy="340" r="3" fill="${line}" />
+    <path d="M 205 285 A 85 85 0 0 1 205 395" fill="none" stroke="${line}" stroke-width="1.6" />
+    <rect x="795" y="165" width="165" height="350" fill="none" stroke="${line}" stroke-width="1.6" />
+    <rect x="900" y="255" width="60" height="170" fill="none" stroke="${line}" stroke-width="1.6" />
+    <circle cx="845" cy="340" r="3" fill="${line}" />
+    <path d="M 795 285 A 85 85 0 0 0 795 395" fill="none" stroke="${line}" stroke-width="1.6" />`;
 }
 
-function zonesSVG() {
+function zonesSVG(palette) {
   if (!state.showZones) return '';
   return `
-    <rect x="40" y="30" width="920" height="115" fill="rgba(56,189,248,0.06)" />
-    <rect x="40" y="145" width="920" height="125" fill="rgba(245,158,11,0.07)" />
-    <rect x="40" y="270" width="920" height="140" fill="rgba(255,255,255,0.04)" />
-    <rect x="40" y="410" width="920" height="125" fill="rgba(245,158,11,0.07)" />
-    <rect x="40" y="535" width="920" height="115" fill="rgba(56,189,248,0.06)" />
-    <rect x="660" y="270" width="135" height="140" fill="rgba(239,68,68,0.12)" stroke="rgba(239,68,68,0.4)" stroke-dasharray="4 4" />
-    <text x="672" y="292" fill="rgba(255,255,255,0.5)" font-size="14" font-weight="800">ZONA 14</text>`;
+    <rect x="40" y="30" width="920" height="115" fill="${palette.pitchZoneA}" />
+    <rect x="40" y="145" width="920" height="125" fill="${palette.pitchZoneB}" />
+    <rect x="40" y="270" width="920" height="140" fill="${palette.pitchZoneC}" />
+    <rect x="40" y="410" width="920" height="125" fill="${palette.pitchZoneB}" />
+    <rect x="40" y="535" width="920" height="115" fill="${palette.pitchZoneA}" />
+    <rect x="660" y="270" width="135" height="140" fill="${palette.pitchZoneTarget}" stroke="${palette.pitchZoneRule}" stroke-dasharray="4 4" />
+    <text x="672" y="292" fill="${palette.pitchZoneInk}" font-size="13" font-weight="600" font-family="IBM Plex Mono, monospace">ZONA 14</text>`;
 }
 
 export function buildPitchExportSVG() {
@@ -318,8 +323,9 @@ export function buildPitchExportSVG() {
   const activeMod = window.activePitchFormation || team.mod;
   const coords = FORMATIONS[activeMod] || FORMATIONS['4-3-3'];
   const color = team.color || '#38bdf8';
+  const palette = themePalette();
   const arrows = Array.from(document.querySelectorAll('#arrows-layer .tactical-arrow'))
-    .map(a => `<path d="${a.getAttribute('d')}" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" marker-end="url(#export-arrowhead)" opacity="${a.classList.contains('active') ? 1 : 0.5}" />`)
+    .map(a => `<path d="${a.getAttribute('d')}" fill="none" stroke="${palette.pitchArrowActive}" stroke-width="2.2" stroke-linecap="round" marker-end="url(#export-arrowhead)" opacity="${a.classList.contains('active') ? 1 : 0.5}" />`)
     .join('');
 
   let players = '';
@@ -331,21 +337,22 @@ export function buildPitchExportSVG() {
     const label = String(p.nome || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     const width = Math.max(64, label.length * 7.2 + 14);
     players += `<g transform="translate(${x.toFixed(1)},${y.toFixed(1)})">
-      <rect x="${(-width / 2).toFixed(1)}" y="28" width="${width.toFixed(1)}" height="21" rx="10.5" fill="rgba(8,11,17,0.92)" stroke="rgba(255,255,255,0.2)" />
-      <text x="0" y="42.5" text-anchor="middle" fill="#f8fafc" font-size="11" font-weight="700" font-family="Arial,Helvetica,sans-serif">${label}</text>
-      <circle cx="0" cy="0" r="23" fill="${color}" stroke="#ffffff" stroke-width="2.5" />
-      <text x="0" y="5" text-anchor="middle" fill="#06111f" font-size="14" font-weight="900" font-family="Arial,Helvetica,sans-serif">${p.num}</text>
+      <rect x="${(-width / 2).toFixed(1)}" y="28" width="${width.toFixed(1)}" height="21" rx="2" fill="${palette.tagBg}" stroke="${palette.tagBorder}" />
+      <text x="0" y="42.5" text-anchor="middle" fill="${palette.tagInk}" font-size="11" font-weight="600" font-family="Arial,Helvetica,sans-serif">${label}</text>
+      <circle cx="0" cy="0" r="25" fill="none" stroke="${palette.tagBorder}" stroke-width="1.2" />
+      <circle cx="0" cy="0" r="23" fill="${palette.pinBg}" stroke="${color}" stroke-width="3" />
+      <text x="0" y="5" text-anchor="middle" fill="${palette.pinInk}" font-size="14" font-weight="700" font-family="Arial,Helvetica,sans-serif">${p.num}</text>
     </g>`;
   });
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${PITCH_W}" height="${PITCH_H}" viewBox="0 0 ${PITCH_W} ${PITCH_H}" style="font-family:Arial,Helvetica,sans-serif;">
-    <defs><marker id="export-arrowhead" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 2 L 7 5 L 0 8 z" fill="#ffffff" /></marker></defs>
-    <rect width="${PITCH_W}" height="${PITCH_H}" fill="#102017" />
-    ${zonesSVG()}
-    ${pitchLinesSVG()}
+    <defs><marker id="export-arrowhead" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 2 L 7 5 L 0 8 z" fill="${palette.pitchArrowActive}" /></marker></defs>
+    <rect width="${PITCH_W}" height="${PITCH_H}" fill="${palette.pitch}" />
+    ${zonesSVG(palette)}
+    ${pitchLinesSVG(palette)}
     ${arrows}
     ${players}
-    <text x="42" y="666" fill="rgba(255,255,255,0.55)" font-size="11" font-family="Arial,Helvetica,sans-serif">${team.team} • ${activeMod} • ${state.currentPitchPhase.toUpperCase()} • Tactical Hub Pro</text>
+    <text x="42" y="666" fill="${palette.pitchFootnote}" font-size="11" font-family="Arial,Helvetica,sans-serif">${team.team} · ${activeMod} · ${state.currentPitchPhase.toUpperCase()} · Tactical Hub Pro</text>
   </svg>`;
 }
 

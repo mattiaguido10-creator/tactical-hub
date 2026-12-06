@@ -2,7 +2,7 @@
 // and the window bindings required by the inline handlers in index.html.
 
 import {
-  state, LEAGUES, LEAGUE_ORDER, loadLeague, persistUi, currentTeam,
+  state, LEAGUES, LEAGUE_ORDER, LEAGUE_LOGOS, loadLeague, persistUi, currentTeam,
   logoFor, standingFor, safeLSGet, safeLSSet,
   buildSearchIndex, searchAll, normStr, escapeHtml,
 } from './core.js';
@@ -14,22 +14,43 @@ import {
 } from './pitch.js';
 import {
   renderDualRadarCharts, setRadarLang, updateRadarReadout, downloadStyleChart,
+  renderCoachCompareOptions, toggleCoachComparePicker, closeCoachCompareMenu,
+  selectCoachCompare, closeCoachCompare, renderCoachComparison, downloadCoachComparison,
 } from './radar.js';
+import {
+  openPlayerScoutingById, openPlayerScoutingByName, openPlayerScoutingTeam,
+  closePlayerScouting, updatePlayerScoutingReadout, downloadPlayerScoutingChart,
+  openPlayerFromHud, refreshPlayerScouting,
+} from './player_scouting.js';
 import {
   renderStandings, renderLeaders, renderTeamStatsTable, renderPlayerStatsTable,
   populatePlayerTeamFilter, setTeamStatsCat, sortTeamStats, setPlayerStatCat,
   updateKpiStrip, vaiASquadra,
 } from './stats.js';
 import {
-  fetchLastMatchLineup, fetchLiveNews, runFullAutoSync, checkServer, startAutoSync,
+  fetchLastMatchLineup, fetchLiveNews, runFullAutoSync, startAutoSync,
 } from './sync.js';
 import {
   initMatchup, renderMatchup, matchupSetTeam, matchupSetFormation,
   toggleMatchupDraw, clearMatchupArrows, resetMatchup,
   downloadMatchupSVG, downloadMatchupPNG,
 } from './matchup.js';
+import { initTheme, toggleTheme } from './theme.js';
+import {
+  initMarket, refreshMarketFeed, renderMarketTab, renderTeamMarketPanel,
+  setMarketDirection, setMarketLeagueFilter, setMarketSourceFilter, setMarketQuery,
+  openTeamMarket,
+} from './market.js';
 
 const LAST_LEAGUE_KEY = 'th:last-league';
+const LEAGUE_FALLBACK_CODES = {
+  serie_a: 'ITA',
+  premier_league: 'ENG',
+  laliga: 'ESP',
+  bundesliga: 'GER',
+  ligue_1: 'FRA',
+  resto_mondo: 'INTL',
+};
 const TAB_BUTTONS = {
   campo: 'tab-btn-campo',
   matchup: 'tab-btn-matchup',
@@ -37,6 +58,7 @@ const TAB_BUTTONS = {
   classifica: 'tab-btn-classifica',
   'squadre-stats': 'tab-btn-squadre',
   statistiche: 'tab-btn-statistiche',
+  mercato: 'tab-btn-mercato',
 };
 
 let searchResultsFlat = [];
@@ -55,12 +77,63 @@ function setHtml(id, value) {
   if (node) node.innerHTML = value;
 }
 
+function leagueLogoMark(key) {
+  const src = LEAGUE_LOGOS[key];
+  if (!src) {
+    return '<span class="league-logo league-logo-globe" aria-hidden="true"><svg class="icon"><use href="#i-globe"></use></svg></span>';
+  }
+  const fallback = LEAGUE_FALLBACK_CODES[key] || 'INTL';
+  return `<span class="league-logo"><img src="${escapeHtml(src)}" alt="" decoding="async" referrerpolicy="no-referrer" onerror="this.parentElement.classList.add('is-broken')"><span class="league-logo-fallback" aria-hidden="true">${escapeHtml(fallback)}</span></span>`;
+}
+
+function leagueTeamCount(key) {
+  const league = LEAGUES[key];
+  return league?.teamCount || league?.teams?.length || 0;
+}
+
+function syncLeagueTrigger() {
+  const key = state.activeLeague;
+  const league = LEAGUES[key] || state.league;
+  if (!league) return;
+  const count = leagueTeamCount(key);
+  setHtml('league-active-badge', leagueLogoMark(key));
+  setText('league-active-name', league.name || 'Campionato');
+  setText('league-active-meta', `${count} ${count === 1 ? 'squadra' : 'squadre'} · ${league.season || '2026/27'}`);
+  const trigger = el('league-dropdown-trigger');
+  if (trigger) trigger.setAttribute('aria-expanded', el('league-dropdown')?.classList.contains('open') ? 'true' : 'false');
+}
+
 export function updateLeagueButtons() {
   document.querySelectorAll('[data-league]').forEach(btn => {
-    btn.classList.toggle('active', btn.dataset.league === state.activeLeague);
+    const active = btn.dataset.league === state.activeLeague;
+    btn.classList.toggle('active', active);
+    if (btn.getAttribute('role') === 'option') btn.setAttribute('aria-selected', active ? 'true' : 'false');
   });
+  document.body.dataset.league = state.activeLeague;
   const badge = el('league-badge');
-  if (badge) badge.innerText = LEAGUE_LABELS[state.activeLeague] || state.league?.name || '';
+  if (badge) {
+    const shortName = LEAGUES[state.activeLeague]?.name || state.league?.name || '';
+    const fullLabel = LEAGUE_LABELS[state.activeLeague] || shortName;
+    badge.innerHTML = `${leagueLogoMark(state.activeLeague)}<span class="league-badge-label">${escapeHtml(shortName)}</span>`;
+    badge.title = fullLabel;
+    badge.setAttribute('aria-label', fullLabel);
+  }
+  syncLeagueTrigger();
+}
+
+export function renderLeagueDropdown() {
+  const menu = el('league-dropdown-menu');
+  if (!menu) return;
+  menu.innerHTML = LEAGUE_ORDER.map(key => {
+    const league = LEAGUES[key];
+    if (!league) return '';
+    const active = key === state.activeLeague;
+    return `<button type="button" class="picker-item league-picker-item ${active ? 'active' : ''}" data-league="${key}" role="option" aria-selected="${active ? 'true' : 'false'}" onclick="selezionaCategoria('${key}')">
+      <span class="league-item-identity">${leagueLogoMark(key)}<span class="league-item-name">${escapeHtml(league.name || key)}</span></span>
+      <span class="league-item-count">${leagueTeamCount(key)}</span>
+    </button>`;
+  }).join('');
+  syncLeagueTrigger();
 }
 
 function updateLeagueHeadings() {
@@ -75,11 +148,27 @@ function updateLeagueHeadings() {
 
 export function toggleDropdown(event) {
   event?.stopPropagation();
+  closeLeagueDropdown();
   el('coach-dropdown')?.classList.toggle('open');
+}
+
+export function toggleLeagueDropdown(event) {
+  event?.stopPropagation();
+  const wrapper = el('league-dropdown');
+  if (!wrapper) return;
+  const willOpen = !wrapper.classList.contains('open');
+  closeDropdown();
+  wrapper.classList.toggle('open', willOpen);
+  el('league-dropdown-trigger')?.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
 }
 
 function closeDropdown() {
   el('coach-dropdown')?.classList.remove('open');
+}
+
+export function closeLeagueDropdown() {
+  el('league-dropdown')?.classList.remove('open');
+  el('league-dropdown-trigger')?.setAttribute('aria-expanded', 'false');
 }
 
 export function renderDropdownList() {
@@ -96,7 +185,7 @@ export function renderDropdownList() {
     const team = state.database[key];
     const rank = standingFor(key)?.pos;
     return `<div class="picker-item ${key === state.activeTeam ? 'active' : ''}" onclick="selezionaMister('${key}')">
-      <div class="item-identity"><img src="${logoFor(key)}" alt="" onerror="this.style.visibility='hidden'">
+      <div class="item-identity"><span class="picker-logo"><img src="${logoFor(key)}" alt="" onerror="this.style.visibility='hidden'"></span>
       <div><div class="item-coach">${team.nome}</div><div class="item-team">${rank ? rank + '° ' : ''}${team.team}</div></div></div>
       <span class="item-system-tag">${team.mod}</span></div>`;
   }).join('');
@@ -123,6 +212,7 @@ export function selezionaMister(key) {
 
 export function selezionaCategoria(cat) {
   if (!LEAGUES[cat]) return;
+  closeLeagueDropdown();
   if (state.activeLeague === cat) {
     updateLeagueButtons();
     return;
@@ -143,6 +233,7 @@ export function selezionaCategoria(cat) {
     initMatchup(true);
     renderMatchup();
   }
+  renderMarketTab();
   runFullAutoSync(false);
 }
 
@@ -207,8 +298,10 @@ export function aggiornaScheda() {
   el('radar-lang-en')?.classList.toggle('active', state.radarLang === 'en');
   el('radar-lang-it')?.classList.toggle('active', state.radarLang === 'it');
   renderDualRadarCharts(team);
+  renderCoachComparison(team);
   renderSetPieces(team);
   renderBallottaggi(team);
+  renderTeamMarketPanel(team);
   el('btn-live-xi')?.classList.toggle('active', state.useLiveXI);
   renderCampo(team, null, null);
   fetchLastMatchLineup(team.key);
@@ -222,6 +315,7 @@ export function switchTab(id, btnEl = null) {
   const button = btnEl || el(TAB_BUTTONS[id]);
   button?.classList.add('active');
   closeDropdown();
+  closeLeagueDropdown();
   if (id === 'matchup') {
     initMatchup();
     renderMatchup();
@@ -236,6 +330,16 @@ export function switchTab(id, btnEl = null) {
   if (id === 'statistiche') {
     renderLeaders();
     renderPlayerStatsTable();
+  }
+  if (id === 'dna') {
+    const team = currentTeam();
+    if (team) {
+      renderDualRadarCharts(team);
+      renderCoachComparison(team);
+    }
+  }
+  if (id === 'mercato') {
+    renderMarketTab();
   }
 }
 
@@ -281,6 +385,8 @@ function populateTeamPicker() {
 export function openGlobalSearch() {
   const overlay = el('search-overlay');
   if (!overlay) return;
+  closeDropdown();
+  closeLeagueDropdown();
   buildSearchIndex();
   overlay.classList.add('open');
   document.body.classList.add('search-open');
@@ -303,7 +409,7 @@ export function renderGlobalSearch(query) {
   if (!container) return;
   const q = String(query || '').trim();
   if (!q) {
-    container.innerHTML = `<div class="search-empty">Cerca una squadra, un allenatore o un giocatore in <strong>Serie A</strong>, <strong>Premier League</strong> e <strong>Resto del Mondo</strong>.</div>`;
+    container.innerHTML = `<div class="search-empty">Cerca una squadra, un allenatore o un giocatore in <strong>Serie A</strong>, <strong>Premier League</strong>, <strong>LaLiga</strong>, <strong>Bundesliga</strong>, <strong>Ligue 1</strong> e <strong>Resto del Mondo</strong>.</div>`;
     searchResultsFlat = [];
     return;
   }
@@ -317,10 +423,10 @@ export function renderGlobalSearch(query) {
     if (!items.length) return '';
     return `<div class="search-group-title">${title}</div>` + items.map((item, i) => {
       const idx = startIndex + i;
-      const badge = item.type === 'player' ? item.pos || 'PLAYER' : item.type === 'coach' ? 'MISTER' : item.league === 'premier_league' ? 'PL' : item.league === 'serie_a' ? 'SA' : 'WORLD';
+      const badge = item.type === 'player' ? item.pos || 'PLAYER' : item.type === 'coach' ? 'MISTER' : item.league === 'premier_league' ? 'PL' : item.league === 'serie_a' ? 'SA' : item.league === 'laliga' ? 'ESP' : item.league === 'bundesliga' ? 'GER' : item.league === 'ligue_1' ? 'FRA' : 'WORLD';
       const sub = item.type === 'player' ? item.club : item.type === 'coach' ? item.club : `${item.coach} • ${LEAGUE_LABELS[item.league] || ''}`;
       return `<button type="button" class="search-result" onclick="openSearchResultAt(${idx})">
-        <span class="search-result-icon">${item.logo ? `<img src="${item.logo}" alt="" onerror="this.style.visibility='hidden'">` : '⚽'}</span>
+        <span class="search-result-icon">${item.logo ? `<img src="${item.logo}" alt="" onerror="this.style.visibility='hidden'">` : '<svg class="icon" aria-hidden="true"><use href="#i-ball"></use></svg>'}</span>
         <span class="search-result-body"><strong>${escapeHtml(item.name)}</strong><small>${escapeHtml(sub || '')}</small></span>
         <span class="search-result-badge">${escapeHtml(badge)}</span>
       </button>`;
@@ -336,15 +442,11 @@ export function openSearchResultAt(index) {
   const item = searchResultsFlat[index];
   if (!item) return;
   closeGlobalSearch();
-  openTeam(item.league, item.team, item.type === 'player' ? 'statistiche' : 'campo');
   if (item.type === 'player') {
-    const input = el('player-search-input');
-    if (input) {
-      const tokens = String(item.name || '').trim().split(/\s+/);
-      input.value = tokens.length > 1 ? tokens[tokens.length - 1] : item.name;
-      renderPlayerStatsTable();
-    }
+    openPlayerScoutingByName(item.name, item.team, item.league);
+    return;
   }
+  openTeam(item.league, item.team, 'campo');
 }
 
 function handleSearchKeydown(event) {
@@ -361,8 +463,12 @@ function handleSearchKeydown(event) {
   const first = results.teams[0] || results.coaches[0] || results.players[0];
   if (first) {
     event.preventDefault();
-    openTeam(first.league, first.team, first.type === 'player' ? 'statistiche' : 'campo');
     closeGlobalSearch();
+    if (first.type === 'player') {
+      openPlayerScoutingByName(first.name, first.team, first.league);
+    } else {
+      openTeam(first.league, first.team, 'campo');
+    }
   }
 }
 
@@ -373,6 +479,7 @@ function handleSearchKeydown(event) {
 function bindWindowHandlers() {
   const handlers = {
     toggleDropdown,
+    toggleLeagueDropdown,
     toggleZones,
     toggleAllArrows,
     toggleLiveLineup,
@@ -380,6 +487,21 @@ function bindWindowHandlers() {
     setRadarLang,
     updateRadarReadout,
     downloadStyleChart,
+    renderCoachCompareOptions,
+    toggleCoachComparePicker,
+    closeCoachCompareMenu,
+    selectCoachCompare,
+    closeCoachCompare,
+    renderCoachComparison,
+    downloadCoachComparison,
+    openPlayerScoutingById,
+    openPlayerScoutingByName,
+    openPlayerScoutingTeam,
+    closePlayerScouting,
+    updatePlayerScoutingReadout,
+    downloadPlayerScoutingChart,
+    openPlayerFromHud,
+    refreshPlayerScouting,
     runFullAutoSync,
     selezionaCategoria,
     selezionaMister,
@@ -405,6 +527,13 @@ function bindWindowHandlers() {
     closeGlobalSearch,
     renderGlobalSearch,
     openSearchResultAt,
+    toggleTheme,
+    refreshMarketFeed,
+    setMarketDirection,
+    setMarketLeagueFilter,
+    setMarketSourceFilter,
+    setMarketQuery,
+    openTeamMarket,
   };
   Object.entries(handlers).forEach(([name, fn]) => { window[name] = fn; });
 }
@@ -412,6 +541,8 @@ function bindWindowHandlers() {
 function bindEvents() {
   document.addEventListener('click', event => {
     if (!event.target.closest('#coach-dropdown')) closeDropdown();
+    if (!event.target.closest('#league-dropdown')) closeLeagueDropdown();
+    if (!event.target.closest('#coach-compare-control')) closeCoachCompareMenu();
   });
 
   document.addEventListener('keydown', event => {
@@ -422,8 +553,12 @@ function bindEvents() {
       openGlobalSearch();
       return;
     }
-    if (event.key === 'Escape' && el('search-overlay')?.classList.contains('open')) {
-      closeGlobalSearch();
+    if (event.key === 'Escape') {
+      closeDropdown();
+      closeLeagueDropdown();
+      closeCoachCompareMenu();
+      if (el('player-scouting-overlay')?.classList.contains('open')) closePlayerScouting();
+      if (el('search-overlay')?.classList.contains('open')) closeGlobalSearch();
     }
     if (typing) return;
     const k = event.key.toLowerCase();
@@ -433,6 +568,7 @@ function bindEvents() {
     if (k === '4') switchTab('classifica', el(TAB_BUTTONS.classifica));
     if (k === '5') switchTab('squadre-stats', el(TAB_BUTTONS['squadre-stats']));
     if (k === '6') switchTab('statistiche', el(TAB_BUTTONS.statistiche));
+    if (k === '7') switchTab('mercato', el(TAB_BUTTONS.mercato));
   });
 
   el('global-search-input')?.addEventListener('keydown', handleSearchKeydown);
@@ -448,6 +584,15 @@ function bindEvents() {
 
   window.addEventListener('th:render-team', () => aggiornaScheda());
 
+  window.addEventListener('th:theme-change', () => {
+    const team = currentTeam();
+    if (team) {
+      renderDualRadarCharts(team);
+      renderCoachComparison(team);
+    }
+    refreshPlayerScouting();
+  });
+
   window.addEventListener('th:standings-updated', () => {
     populateTeamPicker();
     renderDropdownList();
@@ -461,11 +606,13 @@ function bindEvents() {
 }
 
 function boot() {
+  initTheme();
   const lastLeague = safeLSGet(LAST_LEAGUE_KEY, 'serie_a');
   loadLeague(LEAGUES[lastLeague] ? lastLeague : 'serie_a');
   bindWindowHandlers();
   bindEvents();
   updateLeagueHeadings();
+  renderLeagueDropdown();
   populateTeamPicker();
   populatePlayerTeamFilter();
   renderDropdownList();
@@ -476,8 +623,8 @@ function boot() {
   updateKpiStrip();
   aggiornaScheda();
   fetchLiveNews();
-  checkServer();
   startAutoSync();
+  initMarket();
 }
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);

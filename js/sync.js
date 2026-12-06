@@ -22,7 +22,12 @@ const CACHE_TTL = {
 };
 
 let serverBase = null;
+let serverProbe = null;
+let serverProbeFailedAt = 0;
 const serverCandidates = [];
+// GitHub Pages is a static host: there is no Node proxy, so keep the bundled
+// 2026/27 baseline instead of emitting blocked cross-origin ESPN requests.
+const STATIC_ONLY_HOST = typeof location !== 'undefined' && /(^|\.)github\.io$/i.test(location.hostname);
 
 if (typeof location !== 'undefined') {
   if (location.protocol !== 'file:') serverCandidates.push(`${location.origin}/api`);
@@ -64,20 +69,37 @@ export async function checkServer() {
   return false;
 }
 
+async function ensureServer() {
+  if (STATIC_ONLY_HOST) return false;
+  if (state.serverOnline && serverBase) return true;
+  if (serverProbe) return serverProbe;
+  if (serverProbeFailedAt && Date.now() - serverProbeFailedAt < 60_000) return false;
+  serverProbe = checkServer()
+    .then(ok => {
+      if (!ok) serverProbeFailedAt = Date.now();
+      return ok;
+    })
+    .finally(() => { serverProbe = null; });
+  return serverProbe;
+}
+
 function directUrl(league, path) {
   if (path.startsWith('/standings')) return `${WEB_API}/${league}${path}`;
   return `${SITE_API}/${league}${path}`;
 }
 
 async function getJson(league, path, timeout = 15000) {
-  if (state.serverOnline && serverBase) {
+  const online = await ensureServer();
+  if (online) {
     try {
       const res = await fetchJSON(`${serverBase}/espn/${league}${path}`, timeout);
       if (res.ok) return await res.json();
     } catch (err) {
       state.serverOnline = false;
+      serverProbeFailedAt = Date.now();
     }
   }
+  if (STATIC_ONLY_HOST) throw new Error('Static hosting: bundled 2026/27 baseline');
   const res = await fetchJSON(directUrl(league, path), timeout);
   if (!res.ok) throw new Error(`ESPN ${res.status} for ${path}`);
   return await res.json();
@@ -89,8 +111,8 @@ function updateStatus(text) {
 }
 
 function setSyncButton(text) {
-  const el = document.getElementById('auto-sync-btn');
-  if (el) el.innerText = text;
+  const label = document.getElementById('sync-btn-label');
+  if (label) label.innerText = text;
 }
 
 function isFresh(ts, ttl) {
@@ -182,6 +204,18 @@ export async function syncLiveStandings() {
         return stat ? (parseInt(stat.value, 10) || 0) : 0;
       };
       if (!team.espnId) team.espnId = String(entry.team.id);
+      const logo = entry.team?.logos?.[0]?.href;
+      if (logo && /^https?:\/\//i.test(logo)) {
+        team.logo = logo;
+        team.logos = [{ href: logo }];
+        state.logos[team.key] = logo;
+        if (team.key === state.activeTeam) {
+          const crest = document.getElementById('team-logo-img');
+          if (crest) crest.src = logo;
+          const pickerLogo = document.getElementById('dropdown-active-logo');
+          if (pickerLogo) pickerLogo.src = logo;
+        }
+      }
       const row = {
         pos: getStat('rank') || (idx + 1),
         key: team.key,
@@ -224,7 +258,7 @@ export async function syncLiveStandings() {
   return existingMax;
 }
 
-export function saveCompactMatchToCache(evId, dateStr, sumJson) {
+export function saveCompactMatchToCache(evId, dateStr, sumJson, league = state.activeLeague) {
   const teams = sumJson?.boxscore?.teams;
   const comp = sumJson?.header?.competitions?.[0];
   if (!Array.isArray(teams) || teams.length !== 2 || !comp) return;
@@ -248,7 +282,7 @@ export function saveCompactMatchToCache(evId, dateStr, sumJson) {
     accuratePasses: extractBoxStat(box, ['accuratePasses']),
     totalPasses: extractBoxStat(box, ['totalPasses']),
   });
-  const key = storageKey('matches:v2');
+  const key = storageKey('matches:v2', league);
   const cache = safeLSGet(key, {});
   cache[String(evId)] = {
     id: String(evId), date: dateStr, hId: homeId, aId: awayId,
@@ -373,7 +407,7 @@ export async function fetchLiveNews() {
     const json = await getJson(league, '/news?limit=4', 10000);
     const articles = (json.articles || []).slice(0, 4);
     if (!articles.length) return;
-    strip.innerHTML = `<div style="font-size:0.74rem;font-weight:800;color:var(--accent-club);text-transform:uppercase;letter-spacing:0.04em;">📰 Ultime Notizie Live ${state.league.name} (Infortuni, Squalifiche & Panchine)</div>
+    strip.innerHTML = `<div class="news-heading"><svg class="icon" aria-hidden="true"><use href="#i-newspaper"></use></svg><span>Ultime notizie live ${state.league.name} — infortuni, squalifiche e panchine</span></div>
       <div class="news-grid">${articles.map(a => `<a class="news-item" href="${a.links?.web?.href || '#'}" target="_blank" rel="noopener"><div class="news-item-title">${a.headline || ''}</div><div class="news-item-meta">${a.published ? new Date(a.published).toLocaleDateString('it-IT', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : ''}</div></a>`).join('')}</div>`;
     strip.classList.add('visible');
   } catch (err) {
@@ -494,31 +528,40 @@ export function applyCachedStatsToUI() {
 }
 
 export async function runFullAutoSync(force = false) {
+  if (STATIC_ONLY_HOST) {
+    updateStatus('DATI BASELINE 2026/27');
+    setSyncButton('Baseline 26/27');
+    return;
+  }
   if (state.isSyncingAll) return;
+  const leagueKey = state.activeLeague;
+  const espnLeague = state.league?.espnLeague;
   state.isSyncingAll = true;
   updateStatus('SINCRONIZZAZIONE...');
-  setSyncButton('⏳ Sync in corso...');
+  setSyncButton('Sync in corso');
   try {
-    await checkServer();
+    await ensureServer();
+    if (state.activeLeague !== leagueKey) return;
     const maxPg = await syncLiveStandings();
+    if (state.activeLeague !== leagueKey) return;
     applyCachedStatsToUI();
     fetchLastMatchLineup(state.activeTeam);
     fetchLiveNews();
 
-    const rosterCache = safeLSGet(storageKey('rosters:v2'), null);
+    const rosterCache = safeLSGet(storageKey('rosters:v2', leagueKey), null);
     const needsSync = force || !rosterCache || !isFresh(rosterCache.ts, CACHE_TTL.roster) || maxPg > (rosterCache.maxPg || 0);
 
-    if (needsSync && state.league?.espnLeague) {
-      const teams = Object.values(state.database).filter(t => t.espnId && t.league === state.activeLeague);
-      const matchCache = safeLSGet(storageKey('matches:v2'), {});
+    if (needsSync && espnLeague) {
+      const teams = Object.values(state.database).filter(t => t.espnId && t.league === leagueKey);
+      const matchCache = safeLSGet(storageKey('matches:v2', leagueKey), {});
       const newEventIds = new Set();
       const allPlayers = [];
       for (let i = 0; i < teams.length; i += 4) {
         await Promise.allSettled(teams.slice(i, i + 4).map(async team => {
           try {
             const [rosterRes, scheduleRes] = await Promise.all([
-              getJson(state.league.espnLeague, `/teams/${team.espnId}/roster?season=2026`, 20000),
-              getJson(state.league.espnLeague, `/teams/${team.espnId}/schedule?season=2026`, 20000),
+              getJson(espnLeague, `/teams/${team.espnId}/roster?season=2026`, 20000),
+              getJson(espnLeague, `/teams/${team.espnId}/schedule?season=2026`, 20000),
             ]);
             const athletes = (rosterRes.athletes || []).flatMap(x => Array.isArray(x.items) ? x.items : [x]);
             athletes.forEach(a => {
@@ -534,6 +577,7 @@ export async function runFullAutoSync(force = false) {
             /* one team failing must not stop the sync */
           }
         }));
+        if (state.activeLeague !== leagueKey) return;
         updateStatus(`SYNC ROSE ${Math.min(i + 4, teams.length)}/${teams.length}...`);
       }
 
@@ -541,30 +585,37 @@ export async function runFullAutoSync(force = false) {
       for (let j = 0; j < ids.length; j += 4) {
         await Promise.allSettled(ids.slice(j, j + 4).map(async eventId => {
           try {
-            const summary = await getJson(state.league.espnLeague, `/summary?event=${eventId}`, 20000);
-            saveCompactMatchToCache(eventId, summary?.header?.competitions?.[0]?.date || '', summary);
+            const summary = await getJson(espnLeague, `/summary?event=${eventId}`, 20000);
+            saveCompactMatchToCache(eventId, summary?.header?.competitions?.[0]?.date || '', summary, leagueKey);
           } catch (err) {
             /* ignore a single summary */
           }
         }));
+        if (state.activeLeague !== leagueKey) return;
         updateStatus(`SYNC PARTITE ${Math.min(j + 4, ids.length)}/${ids.length}...`);
       }
 
-      if (allPlayers.length > 20) safeLSSet(storageKey('rosters:v2'), { ts: Date.now(), maxPg, players: allPlayers });
+      if (allPlayers.length > 20) safeLSSet(storageKey('rosters:v2', leagueKey), { ts: Date.now(), maxPg, players: allPlayers });
       applyCachedStatsToUI();
     }
 
+    if (state.activeLeague !== leagueKey) return;
     const now = new Date().toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
     updateStatus(`AUTO-SYNC LIVE • ${now} (${maxPg}ª G.)`);
   } catch (err) {
     updateStatus(`${state.league?.name || 'BASELINE'} 26/27 (CACHE)`);
   } finally {
     state.isSyncingAll = false;
-    setSyncButton('↻ Forza Sync Completo');
+    setSyncButton('Forza sync');
   }
 }
 
 export function startAutoSync() {
+  if (STATIC_ONLY_HOST) {
+    updateStatus('DATI BASELINE 2026/27');
+    setSyncButton('Baseline 26/27');
+    return;
+  }
   runFullAutoSync(false);
   setInterval(() => runFullAutoSync(false), 10 * 60 * 1000);
 }
